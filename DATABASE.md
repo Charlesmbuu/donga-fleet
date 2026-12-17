@@ -59,20 +59,101 @@ Do not make the bucket public.
 5. Review the migrations under `supabase/migrations/`.
 6. Push migrations through the Supabase CLI or dashboard SQL editor.
 7. Create the founder identity with Supabase Auth.
-8. Add the founder membership only through `public.invite_or_add_member(...)` or a reviewed SQL session.
+8. Bootstrap the first founder using the one-time SQL Editor procedure below. The founder-only RPC is for adding later members; it cannot add the first founder because no founder membership exists yet.
 9. Never add `SUPABASE_SERVICE_ROLE_KEY` to browser code or source control.
 10. Revoke and rotate any service-role key that has been exposed outside a secret manager.
 
-### First founder membership
+### Bootstrap the first founder
 
-After the founder user exists, run an authenticated SQL session or one-time administration task. The organization and roles must first be created:
+The first membership is a one-time bootstrap operation. Run this only in the Supabase Dashboard **SQL Editor** as the project owner after the migrations are applied and the founder has been created in **Authentication → Users**. This direct membership insert is not for normal app use; subsequent member changes must use the founder-only RPC.
+
+Replace the example email, organization name, and slug. Use a unique lowercase slug. The block creates or reuses the organization, ensures a founder role and permission catalog exist, and attaches the existing Auth user as its founder. It intentionally fails if the Auth user is missing.
 
 ```sql
-select public.invite_or_add_member(
-  '<organization-id>'::uuid,
-  '<founder-auth-user-id>'::uuid,
-  'founder'
-);
+begin;
+
+do $bootstrap$
+declare
+  v_founder_email text := lower('founder@yourdomain.com');
+  v_organization_name text := 'DongaFleet';
+  v_organization_slug text := 'dongafleet';
+  v_user_id uuid;
+  v_organization_id uuid;
+  v_founder_role_id uuid;
+begin
+  select id into strict v_user_id
+  from auth.users
+  where lower(email) = v_founder_email;
+
+  select id into v_organization_id
+  from public.organizations
+  where slug = v_organization_slug;
+
+  if v_organization_id is null then
+    insert into public.organizations (name, slug)
+    values (v_organization_name, v_organization_slug)
+    returning id into v_organization_id;
+  end if;
+
+  insert into public.permissions (key, description) values
+    ('manage_members','Invite, remove, and assign organization members'),
+    ('manage_stakeholders','Create and update stakeholder records'),
+    ('manage_fleet','Create and update motorcycle records'),
+    ('manage_riders','Create and update riders and assignments'),
+    ('create_transactions','Create draft or pending financial transactions'),
+    ('modify_transactions','Modify non-final financial transactions'),
+    ('approve_transactions','Approve financial transactions'),
+    ('view_audit','View organization audit history'),
+    ('manage_documents','Upload and update organization documents'),
+    ('manage_targets','Create and update financial targets')
+  on conflict (key) do nothing;
+
+  insert into public.roles (organization_id, key, name, is_founder)
+  values (v_organization_id, 'founder', 'Founder', true)
+  on conflict (organization_id, key)
+  do update set name = excluded.name, is_founder = true
+  returning id into v_founder_role_id;
+
+  insert into public.role_permissions (role_id, permission_id)
+  select v_founder_role_id, id
+  from public.permissions
+  on conflict do nothing;
+
+  insert into public.organization_memberships
+    (organization_id, user_id, role_id, status)
+  values
+    (v_organization_id, v_user_id, v_founder_role_id, 'active')
+  on conflict (organization_id, user_id)
+  do update set role_id = excluded.role_id, status = 'active', updated_at = now();
+end;
+$bootstrap$;
+
+commit;
+```
+
+After it succeeds, verify the membership using the founder's Auth user UUID:
+
+```sql
+select
+  o.name as organization,
+  u.email,
+  r.name as role,
+  m.status
+from public.organization_memberships m
+join public.organizations o on o.id = m.organization_id
+join public.roles r on r.id = m.role_id
+join auth.users u on u.id = m.user_id
+where lower(u.email) = lower('founder@yourdomain.com');
+```
+
+For normal member administration after this bootstrap, call the RPC from the application using the signed-in founder's Supabase session. The SQL Editor does not carry that user's `auth.uid()` and is not the normal path:
+
+```ts
+const { data, error } = await supabase.rpc("invite_or_add_member", {
+  p_organization_id: organizationId,
+  p_user_id: existingAuthUserId,
+  p_role_key: "finance",
+});
 ```
 
 ## Development seed
