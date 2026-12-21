@@ -90,7 +90,8 @@ transactions contribute to posted totals.
 ## Daily operations
 
 Apply `202612220001_daily_operations_engine.sql` after the fleet and rider
-migration. It adds:
+migration. It defines its `set_updated_at` trigger helper as well, so it remains
+valid if that helper was not installed by an earlier migration. It adds:
 
 - Rider payment arrangements tied to an active agreement, its recorded signing
   date, and a private `signed_agreement` document. Terms can be daily or weekly,
@@ -157,6 +158,30 @@ production financial records.
 ### Bootstrap the first founder
 
 The first membership is a one-time bootstrap operation. Run this only in the Supabase Dashboard **SQL Editor** as the project owner after the migrations are applied and the founder has been created in **Authentication → Users**. This direct membership insert is not for normal app use; subsequent member changes must use the founder-only RPC.
+
+For a safe sign-in smoke test, use a dedicated development Supabase project,
+not the project that holds live business records:
+
+1. In that project's **Authentication → Users**, choose **Add user** and create
+   the founder email and password. Confirm the email if the dashboard offers
+   that option. The email in the bootstrap SQL below must match this Auth
+   account.
+2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
+   `.env.local` to the URL and publishable/anon key from that same project.
+   Never use the service-role key in the browser or paste keys into chat.
+3. Run the bootstrap SQL below in that project's SQL Editor. Its verification
+   query should return exactly one row with role `Founder` and status `active`.
+4. Start the app with `npm run dev`, open `http://localhost:3000/login`, and
+   sign in with the Auth email and password created in step 1. Restart the dev
+   server after changing `.env.local`.
+
+The sign-in page authenticates existing Auth users; it does not create users.
+The current app also has no member-administration screen yet. To test multiple
+real accounts, create each Auth user in the development project's dashboard
+first. Assigning organization roles directly in SQL is suitable only for a
+throwaway development project and does not test the founder-only
+`invite_or_add_member` RPC. That end-to-end member workflow needs a UI or a
+session-authenticated RPC call.
 
 Replace the example email, organization name, and slug. Use a unique lowercase slug. The block creates or reuses the organization, ensures a founder role and permission catalog exist, and attaches the existing Auth user as its founder. It intentionally fails if the Auth user is missing.
 
@@ -262,10 +287,28 @@ It creates no Supabase Auth identities, production memberships, financial record
 The test suite in `supabase/tests/database_policies.test.sql` uses pgTAP users with founder, finance, viewer, and cross-organization roles. Start a local project and run:
 
 ```powershell
+npx supabase init
 npx supabase start
 npx supabase db reset
 npx supabase test db
 ```
+
+`supabase init` is needed only once when neither `supabase/config.toml` nor
+`supabase/config.jsonc` exists.
+Docker Desktop must be running before `supabase start`; the first start downloads
+the local Supabase containers and can take several minutes. These commands use a
+local development database and do not apply changes to your hosted Supabase
+project. `supabase db reset` deletes and rebuilds only that local database from
+the repository migrations and seed file.
+
+To try the application against this local project, get its local API URL and
+anon key from `npx supabase status`, use those values for
+`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in a local-only
+environment, and restart `npm run dev`. The local Auth users and passwords are
+separate from hosted Auth users. Create a local Auth user in the local Supabase
+Studio at `http://127.0.0.1:54323`, then run the first-founder bootstrap above
+in that same local Studio SQL Editor. Never put a service-role key in the
+browser environment or share it.
 
 Tests must verify:
 

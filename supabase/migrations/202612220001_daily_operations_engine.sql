@@ -2,6 +2,17 @@
 
 begin;
 
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
 alter table public.riders
   add constraint riders_organization_profile_unique unique (organization_id, profile_id);
 
