@@ -110,9 +110,11 @@ Status: Implemented locally; Supabase migration and workflow execution pending
 - Apply `202612220001_daily_operations_engine.sql` in a configured local or
   hosted Supabase project and execute the pgTAP suite.
 - Complete browser workflow testing with development Auth accounts and private
-  Storage evidence. The hosted SQL Editor run stopped at the missing
-  `public.set_updated_at()` dependency; the migration now defines that helper
-  itself and must be rerun there.
+  Storage evidence. The migration now includes its own
+  `public.set_updated_at()` helper and casts weekly schedule timestamps to dates
+  before adding weekday offsets. The hosted SQL Editor run reached a timestamp
+  arithmetic error in the weekly-alert view; rerun the corrected migration
+  there.
 - Docker is running, but `supabase start` could not pull the configured
   `postgrest:v17.2` image from the available registries. No local Supabase
   containers or database tests have started.

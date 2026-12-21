@@ -1427,7 +1427,7 @@ weekly_due_days as (
     a.organization_id,
     a.rider_id,
     a.id as arrangement_id,
-    (week_start.week_start + (a.weekly_due_weekday - 1))::date as due_date,
+    (week_start.week_start::date + (a.weekly_due_weekday - 1)) as due_date,
     week_start.week_start::date as week_start,
     a.currency,
     a.fixed_amount as expected_amount
@@ -1441,9 +1441,11 @@ weekly_due_days as (
     and a.status in ('active','ended')
     and a.method = 'fixed'
     and a.frequency = 'weekly'
-    and a.effective_from <= (week_start.week_start + (a.weekly_due_weekday - 1))::date
+    and a.effective_from <=
+      (week_start.week_start::date + (a.weekly_due_weekday - 1))
     and (a.effective_to is null or
-      a.effective_to >= (week_start.week_start + (a.weekly_due_weekday - 1))::date)
+      a.effective_to >=
+        (week_start.week_start::date + (a.weekly_due_weekday - 1)))
 ),
 overdue_missing_fixed_weekly as (
   select
