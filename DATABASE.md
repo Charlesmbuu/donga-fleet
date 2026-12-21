@@ -8,7 +8,8 @@ The central PostgreSQL schema uses UUID primary keys and organization-scoped for
 - organization memberships, roles, and permissions
 - stakeholders and agreements
 - motorcycles and ownership records
-- riders and assignments
+- riders, assignments, agreements, documents, attendance, and incidents
+- odometer, maintenance, insurance, and licensing records
 - financial transactions
 - audit logs and notifications
 - financial targets and milestones
@@ -33,6 +34,7 @@ Founder-only operations include:
 - approving financial transactions
 - changing ownership records and targets
 - deleting organization documents
+- recording motorcycle legal ownership
 
 Financial transaction deletion is prohibited at the database layer. Approved, posted, and void records are immutable. Audit triggers preserve insert, update, and delete history for sensitive tables.
 
@@ -43,6 +45,47 @@ Documents are stored in the private `organization-documents` Storage bucket. Org
 `<organization-id>/<document-name>`
 
 Do not make the bucket public.
+
+## Fleet and rider operations
+
+Apply `supabase/migrations/202612210001_fleet_rider_management.sql` after the
+existing migrations. It adds:
+
+- Motorcycle acquisition metadata and a current odometer summary.
+- Acquisition cost is operational asset metadata; record the actual purchase
+  transaction separately in the financial ledger.
+- Append-only odometer readings, maintenance history, and insurance/licensing
+  records.
+- Maintenance costs retain an explicit currency; acquisition cost remains asset
+  metadata and is not treated as a posted financial transaction.
+- Rider agreement, private document metadata, attendance, and incident tables.
+- A rider link on financial transactions so statements reflect actual recorded
+  transactions; posted totals are calculated from posted rows only.
+- Composite organization-scoped foreign keys to prevent cross-organization
+  ownership and assignment links.
+
+The `assign_motorcycle_to_rider` RPC ends conflicting active assignments and
+creates the new assignment in one transaction. Assignment history is retained;
+partial unique indexes prevent more than one active assignment per rider or
+motorcycle. Direct client inserts and updates to assignment history are
+disabled; assignment, reassignment, and unassignment must use the RPCs.
+`record_motorcycle_odometer` rejects readings below the stored current value
+and updates the history and motorcycle summary atomically.
+
+Motorcycles and riders are archived through permission-checked RPCs. Archiving
+an assigned motorcycle or rider closes its active assignment first. Fleet,
+rider, and owner records are not hard-deleted. Maintenance, compliance,
+agreements, attendance, and incident changes are audited; operational read and
+write access is scoped to the user's active organization and permissions.
+
+Rider documents are stored in the existing private bucket below
+`<organization-id>/riders/<rider-id>/...`. The app only accepts PDF, JPEG, PNG,
+and text files up to 20 MB, matching the bucket policy. Signed download URLs
+are short-lived.
+
+The rider statement lists transactions explicitly linked to that rider. It
+does not fabricate amounts or infer earnings from mileage; only `posted`
+transactions contribute to posted totals.
 
 ## Founder setup
 

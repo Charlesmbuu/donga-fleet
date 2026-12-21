@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CarFront,
+  Bike,
   LayoutDashboard,
   ReceiptText,
   Settings,
@@ -14,6 +15,7 @@ import { cn } from "@/lib/utils";
 const items = [
   { title: "Overview", href: "/dashboard", icon: LayoutDashboard },
   { title: "Fleet", href: "/dashboard/fleet", icon: CarFront },
+  { title: "Riders", href: "/dashboard/riders", icon: Bike },
   { title: "Partners", href: "/dashboard/partners", icon: Users },
   { title: "Transactions", href: "/dashboard/transactions", icon: ReceiptText },
   { title: "Settings", href: "/dashboard/settings", icon: Settings },

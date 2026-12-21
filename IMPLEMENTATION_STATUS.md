@@ -31,11 +31,10 @@ Not configured or tested. The application does not claim authentication or datab
 
 ### Remaining for later missions
 
-- Supabase project provisioning
-- Authentication flows and route protection
-- Live fleet, partner, and transaction domains
-- Production data access policies
-- Automated unit and integration tests
+- Supabase project provisioning and hosted validation
+- Partner and transaction domains
+- Auth invitation/signup, password recovery, and server-side route protection
+- Automated application integration tests
 
 ## Mission 02 — Database and Security Foundation
 
@@ -57,6 +56,28 @@ Status: Implemented; hosted verification pending
 
 ### Pending hosted validation
 
-Supabase migrations and policy tests have not been executed against a live project. The actual project must be linked and migrated before integration is claimed.
+Supabase migrations and policy tests have not been executed against a live project. The actual project must be linked and migrated before integration is claimed. The Docker CLI is present locally, but its daemon did not respond during Mission 03 verification.
 
-Local execution was attempted, but this machine has neither Docker nor Podman available. Hosted or Docker-backed verification remains a blocker.
+Hosted or Docker-backed verification remains a blocker.
+
+## Mission 03 — Fleet and Rider Management
+
+Status: Implemented; hosted Supabase verification pending
+
+### Completed
+
+- Supabase organization-aware fleet and rider workspaces with permission-gated actions
+- Motorcycle registration/edit/archive, acquisition details, legal ownership, and performance summary
+- Odometer readings with monotonic database enforcement
+- Maintenance, insurance, and licensing history
+- Rider registration/edit/archive, availability, and atomic motorcycle assignment/reassignment/unassignment
+- Rider agreement, private document upload/download, daily attendance, incident tracking, and linked transaction statements
+- Form validation, search/filter, confirmation prompts, and loading/error/empty states
+- pgTAP coverage for assignment lifecycle, cross-organization denial, and ownership share limits
+- Documentation updated for the migration and operational workflows
+
+### Pending verification
+
+- Apply migration `202612210001_fleet_rider_management.sql` and execute pgTAP tests against a responsive local Docker-backed or hosted Supabase project.
+- Execute registration, reassignment, document, attendance, incident, and statement workflows with real organization roles.
+- The new sign-in route supports existing Supabase Auth users; account creation and password recovery remain outside this mission.

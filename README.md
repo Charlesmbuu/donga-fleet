@@ -9,6 +9,7 @@ DongaFleet is an intelligent mobility and fleet investment platform. Its positio
 - Tailwind CSS
 - shadcn/ui
 - Supabase client foundation
+- Supabase password sign-in and organization-scoped fleet/rider management
 - Zod
 - Recharts
 - PWA manifest and service worker
@@ -21,11 +22,16 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000`. To use the operations pages, configure Supabase,
+apply all migrations, bootstrap a founder, and sign in at `/login`.
 
-Supabase configuration is not active until values are supplied in `.env.local`. Authentication and database integration are intentionally not claimed until the service is configured and tested.
+Supabase configuration is not active until values are supplied in `.env.local`.
+Hosted migration and authorization tests must pass before production use.
 
 ## Quality workflow
+
+Next.js build output is isolated in `.next-build/` so production builds do not
+conflict with OneDrive's synchronized `.next/` directory.
 
 ```powershell
 npm run lint
@@ -39,11 +45,13 @@ npm run check
 
 - `/` — public landing page
 - `/dashboard` — founder overview
-- `/dashboard/fleet` — fleet workspace foundation
+- `/dashboard/fleet` — fleet records and operations
+- `/dashboard/riders` — rider profiles and operations
+- `/login` — Supabase email/password sign-in
 - `/dashboard/partners` — partner workspace foundation
 - `/dashboard/transactions` — transaction workspace foundation
 - `/dashboard/settings` — settings workspace foundation
 
 ## Data policy
 
-Production dashboards do not contain invented financial or operational results. The utilization chart is development-only sample data and is clearly identified in the interface.
+Production dashboards do not contain invented financial or operational results. The utilization chart is development-only sample data and is clearly identified in the interface. Fleet and rider pages use Supabase records and do not provide sample fallbacks.
