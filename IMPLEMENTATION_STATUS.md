@@ -158,8 +158,9 @@ Status: Implemented locally; database migration and workflow execution pending
   `npm.cmd run db:test` after the local Supabase containers are available.
 - Docker Engine responds, but `npm.cmd run db:start` cannot resolve
   `postgrest:v17.2` from the configured registries. A reduced startup attempt
-  excluding PostgREST was stopped after the required Postgres and Storage
-  images remained incomplete; no local database container is running.
+  excluding PostgREST also failed while pulling the Studio image:
+  `proxyconnect tcp: lookup http.docker.internal: i/o timeout`. No local
+  database container started, so database tests remain unverified.
 - Complete browser smoke tests with founder and finance Auth users. No live
   financial data or successful database migration is claimed.
 - Existing pre-ledger transactions are not automatically classified or
