@@ -38,3 +38,25 @@ prevention, lifecycle transitions, and approved-record immutability. Managers
 retain human review and approval. Rejected reports may be corrected and
 resubmitted; approved reports and their activity evidence references are
 preserved.
+
+## Financial posting and reporting
+
+Financial transactions remain pending until a founder posts them. PostgreSQL
+creates a balanced journal atomically, enforces settlement limits and
+distribution ceilings, and prevents direct mutation of posted records.
+Financial transactions are visible to finance-authorized users, rider managers,
+and riders only for their own linked records.
+Recognized revenue and expenses are distinct from cash collections, capital
+expenditure, liabilities, capital contributions, and distributions. Cash,
+M-Pesa, and bank balances remain separate; reports never combine currencies.
+
+Reconciliation records compare a statement/count with the posted book balance
+and retain variance without inventing an adjustment. Daily-operation remittances
+require an explicitly selected payment channel and founder approval before
+posting. Historic financial rows are not classified automatically when their
+category or payment channel is unknown.
+
+The dashboard's unallocated-profit figure is an operational estimate, not legal
+or statutory approval for a distribution. It excludes opening retained
+earnings, reserves, taxes, and cash-availability tests; founder review remains
+required, and qualified accounting review is still necessary.

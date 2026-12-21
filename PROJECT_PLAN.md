@@ -25,9 +25,19 @@ activity, and operational alerts. Development-account pgTAP fixtures are
 included. Local or hosted Supabase execution and end-to-end account testing
 remain pending until a Supabase project and responsive database are available.
 
+## Mission 05
+
+Implemented locally: the financial management workspace, validated transaction
+submission, founder-approved double-entry posting, remittance recording,
+reconciliation snapshots, financial reports, configurable target metrics, and
+milestone history. Migration and known-example pgTAP coverage are authored.
+PostgreSQL execution and account-based smoke testing remain pending because the
+local database at `127.0.0.1:54322` is not currently accepting connections.
+Docker Engine responds, but the Supabase CLI cannot resolve its configured
+`postgrest:v17.2` image.
+
 ## Next
 
-- Configure an actual Supabase project
-- Apply all migrations and development seed
-- Test authorization with multiple roles
-- Verify sign-in, fleet, rider, and daily-operation workflows against the configured project
+- Start or configure a local/development Supabase project and run the complete migration/pgTAP suite.
+- Smoke-test founder and finance accounts through transaction submission, approval, remittance posting, reconciliation, reports, targets, and milestones.
+- Verify sign-in, fleet, rider, and daily-operation workflows against the same configured project.

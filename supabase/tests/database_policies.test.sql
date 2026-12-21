@@ -45,7 +45,7 @@ values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','d3000000-0000-4000-8000-000000000003','33333333-bbbb-4bbb-8bbb-bbbbbbbbbbbb','active'),
   ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','d4000000-0000-4000-8000-000000000004','44444444-bbbb-4bbb-8bbb-bbbbbbbbbbbb','active');
 
-select plan(59);
+select plan(95);
 
 set local role authenticated;
 set local request.jwt.claim.sub = 'd1000000-0000-4000-8000-000000000001';
@@ -74,10 +74,12 @@ values
   ('a1000000-0000-4000-8000-000000000002','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','Owner Two','individual'),
   ('a1000000-0000-4000-8000-000000000003','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','Owner Three','individual');
 insert into public.financial_transactions (
-  organization_id,type,amount,currency,status,created_by,description
+  organization_id,type,amount,currency,status,created_by,description,
+  financial_kind,payment_method
 ) values (
   'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','income',100,'KES','draft',
-  'd2000000-0000-4000-8000-000000000002','Policy test transaction'
+  'd2000000-0000-4000-8000-000000000002','Policy test transaction',
+  'other_revenue','cash'
 );
 
 set local role authenticated;
@@ -597,6 +599,318 @@ select is(
    where rider_id = 'f4000000-0000-4000-8000-000000000004' and report_date = current_date),
   'approved',
   'corrected weekly report reaches the approved state'
+);
+
+set local request.jwt.claim.sub = 'd2000000-0000-4000-8000-000000000002';
+select lives_ok(
+  $$select public.submit_financial_transaction(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'other_revenue',1250,'KES','mpesa','Known example revenue',now()
+  )$$,
+  'finance user can submit exact-currency revenue for approval'
+);
+select is(
+  (select status from public.financial_transactions
+   where description = 'Known example revenue'),
+  'pending',
+  'submitted financial activity remains pending until founder approval'
+);
+select is(
+  (select count(*)::int from public.financial_journal_entries
+   where source_transaction_id = (
+     select id from public.financial_transactions
+     where description = 'Known example revenue'
+   )),
+  0,
+  'pending financial activity is not included in the posted ledger'
+);
+select throws_ok(
+  $$insert into public.financial_transactions (
+    organization_id,type,amount,currency,status,created_by,description,
+    financial_kind,payment_method
+  ) values (
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','income',1,'KES','pending',
+    'd2000000-0000-4000-8000-000000000002','Direct insert attempt',
+    'other_revenue','cash'
+  )$$,
+  '42501',
+  null,
+  'financial entries must be created through the validated RPC'
+);
+select throws_ok(
+  $$select public.approve_financial_transaction((
+    select id from public.financial_transactions
+    where description = 'Known example revenue'
+  ))$$,
+  'P0001',
+  'Founder approval required',
+  'finance role cannot post financial entries'
+);
+
+set local request.jwt.claim.sub = 'd1000000-0000-4000-8000-000000000001';
+select lives_ok(
+  $$select public.approve_financial_transaction((
+    select id from public.financial_transactions
+    where description = 'Known example revenue'
+  ))$$,
+  'founder approval posts the journal entry atomically'
+);
+select is(
+  (select sum(line.debit - line.credit)
+   from public.financial_journal_lines line
+   join public.financial_journal_entries entry
+     on entry.id = line.journal_entry_id
+   where entry.source_transaction_id = (
+     select id from public.financial_transactions
+     where description = 'Known example revenue'
+   )),
+  0::numeric,
+  'posted double-entry journal balances exactly'
+);
+
+set local request.jwt.claim.sub = 'd2000000-0000-4000-8000-000000000002';
+select lives_ok(
+  $$select public.submit_financial_transaction(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'fuel',50,'KES','cash','Known example fuel expense',now()
+  )$$,
+  'finance user can submit a classified operating expense'
+);
+set local request.jwt.claim.sub = 'd1000000-0000-4000-8000-000000000001';
+select lives_ok(
+  $$select public.approve_financial_transaction((
+    select id from public.financial_transactions
+    where description = 'Known example fuel expense'
+  ))$$,
+  'founder approval posts the operating expense'
+);
+select is(
+  (select recognized_revenue from public.financial_monthly_profit_loss
+   where organization_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+     and currency = 'KES'
+     and period_start = date_trunc('month',current_date)::date),
+  1350::numeric,
+  'monthly recognized revenue includes only posted income'
+);
+select is(
+  (select operating_expenses from public.financial_monthly_profit_loss
+   where organization_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+     and currency = 'KES'
+     and period_start = date_trunc('month',current_date)::date),
+  50::numeric,
+  'fuel expense is reported separately from revenue'
+);
+select is(
+  (select net_profit from public.financial_monthly_profit_loss
+   where organization_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+     and currency = 'KES'
+     and period_start = date_trunc('month',current_date)::date),
+  1300::numeric,
+  'known revenue and expense example produces exact net profit'
+);
+select is(
+  (select available_cash from public.financial_dashboard_summary
+   where organization_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+     and currency = 'KES'),
+  50::numeric,
+  'available cash excludes M-Pesa clearing funds'
+);
+select is(
+  (select mpesa_clearing_balance from public.financial_dashboard_summary
+   where organization_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+     and currency = 'KES'),
+  1250::numeric,
+  'M-Pesa receipts remain in their separate clearing balance'
+);
+select is(
+  (select distributable_profit from public.financial_dashboard_summary
+   where organization_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+     and currency = 'KES'),
+  1300::numeric,
+  'distributable profit estimate deducts expenses and posted distributions'
+);
+set local request.jwt.claim.sub = 'd3000000-0000-4000-8000-000000000003';
+select is(
+  (select count(*)::int from public.financial_journal_entries
+   where organization_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  0,
+  'organization viewers cannot read the financial journal'
+);
+select is(
+  (select count(*)::int from public.financial_transactions
+   where organization_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  0,
+  'organization viewers cannot read financial transactions'
+);
+set local request.jwt.claim.sub = 'd2000000-0000-4000-8000-000000000002';
+select ok(
+  (select count(*) > 0 from public.financial_journal_entries
+   where organization_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  'finance users can read the financial journal'
+);
+select lives_ok(
+  $$select public.submit_financial_transaction(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'distribution',1301,'KES','stakeholder_obligation',
+    'Excess distribution',now(),
+    'a1000000-0000-4000-8000-000000000001',null,null,current_date
+  )$$,
+  'finance user can submit a proposed distribution for review'
+);
+set local request.jwt.claim.sub = 'd1000000-0000-4000-8000-000000000001';
+select throws_ok(
+  $$select public.approve_financial_transaction((
+    select id from public.financial_transactions
+    where description = 'Excess distribution'
+  ))$$,
+  'P0001',
+  'Distribution exceeds posted unallocated profit of 1300.00 KES',
+  'founder cannot post a distribution above unallocated profit'
+);
+set local request.jwt.claim.sub = 'd2000000-0000-4000-8000-000000000002';
+select lives_ok(
+  $$select public.submit_financial_transaction(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'distribution',1300,'KES','stakeholder_obligation',
+    'Within-profit distribution',now(),
+    'a1000000-0000-4000-8000-000000000001',null,null,current_date
+  )$$,
+  'finance user can submit a distribution within posted unallocated profit'
+);
+set local request.jwt.claim.sub = 'd1000000-0000-4000-8000-000000000001';
+select lives_ok(
+  $$select public.approve_financial_transaction((
+    select id from public.financial_transactions
+    where description = 'Within-profit distribution'
+  ))$$,
+  'founder can post a distribution within posted unallocated profit'
+);
+select lives_ok(
+  $$insert into public.financial_targets (
+    organization_id,name,target_amount,currency,period_start,period_end,metric
+  ) values (
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','Cash-inflow test',2000,
+    'KES',current_date,current_date,'cash_inflow'
+  )$$,
+  'founder can configure a measured cash-inflow target'
+);
+set local request.jwt.claim.sub = 'd2000000-0000-4000-8000-000000000002';
+select lives_ok(
+  $$select public.submit_financial_transaction(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'cash_transfer',10,'KES','cash','Move cash to bank',now(),
+    null,null,null,null,null,null,null,'bank'
+  )$$,
+  'finance user can submit a cash transfer'
+);
+set local request.jwt.claim.sub = 'd1000000-0000-4000-8000-000000000001';
+select lives_ok(
+  $$select public.approve_financial_transaction((
+    select id from public.financial_transactions
+    where description = 'Move cash to bank'
+  ))$$,
+  'founder can post a balanced cash transfer'
+);
+select is(
+  (select current_amount from public.financial_target_progress
+   where organization_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+     and name = 'Cash-inflow test'),
+  1350::numeric,
+  'cash-inflow target progress excludes internal transfers'
+);
+set local request.jwt.claim.sub = 'd2000000-0000-4000-8000-000000000002';
+select lives_ok(
+  $$select public.submit_financial_transaction(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'receivable_invoice',20,'KES','accounts_receivable',
+    'Known receivable invoice',now(),
+    'a1000000-0000-4000-8000-000000000001',null,null,current_date
+  )$$,
+  'finance user can submit a counterparty receivable'
+);
+set local request.jwt.claim.sub = 'd1000000-0000-4000-8000-000000000001';
+select lives_ok(
+  $$select public.approve_financial_transaction((
+    select id from public.financial_transactions
+    where description = 'Known receivable invoice'
+  ))$$,
+  'founder can post a receivable invoice'
+);
+set local request.jwt.claim.sub = 'd2000000-0000-4000-8000-000000000002';
+select lives_ok(
+  $$select public.submit_financial_transaction(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'receivable_collection',21,'KES','cash',
+    'Excess receivable collection',now(),
+    'a1000000-0000-4000-8000-000000000001'
+  )$$,
+  'finance user can submit a proposed receivable collection'
+);
+set local request.jwt.claim.sub = 'd1000000-0000-4000-8000-000000000001';
+select throws_ok(
+  $$select public.approve_financial_transaction((
+    select id from public.financial_transactions
+    where description = 'Excess receivable collection'
+  ))$$,
+  'P0001',
+  'Settlement exceeds outstanding accounts receivable balance of 20.00 KES',
+  'founder cannot post a receivable collection above its posted balance'
+);
+set local request.jwt.claim.sub = 'd2000000-0000-4000-8000-000000000002';
+select lives_ok(
+  $$select public.create_financial_reconciliation(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    '1000',current_date,'KES',45,'TEST-CASH','Known example cash count'
+  )$$,
+  'finance user can reconcile a statement balance against posted cash'
+);
+select is(
+  (select variance from public.financial_reconciliations
+   where organization_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+     and reference_number = 'TEST-CASH'),
+  -5::numeric,
+  'reconciliation preserves the exact statement-to-ledger variance'
+);
+select lives_ok(
+  $$select public.record_approved_daily_remittance(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    (select id from public.daily_operation_reports
+     where rider_id = 'f4000000-0000-4000-8000-000000000004'
+       and report_date = current_date),
+    'mpesa'
+  )$$,
+  'finance user can create a pending remittance from an approved rider report'
+);
+select lives_ok(
+  $$select public.record_approved_daily_remittance(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    (select id from public.daily_operation_reports
+     where rider_id = 'f4000000-0000-4000-8000-000000000004'
+       and report_date = current_date),
+    'mpesa'
+  )$$,
+  'retrying approved remittance recording returns its existing transaction'
+);
+select is(
+  (select count(*)::int from public.financial_transactions
+   where source_daily_report_id = (
+     select id from public.daily_operation_reports
+     where rider_id = 'f4000000-0000-4000-8000-000000000004'
+       and report_date = current_date
+   )),
+  1,
+  'approved rider remittance cannot be recorded twice'
+);
+select lives_ok(
+  $$select public.approve_financial_transaction((
+    select id from public.financial_transactions
+    where source_daily_report_id = (
+      select id from public.daily_operation_reports
+      where rider_id = 'f4000000-0000-4000-8000-000000000004'
+        and report_date = current_date
+    )
+  ))$$,
+  'founder can post the report-linked rider remittance'
 );
 
 select * from finish();

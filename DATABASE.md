@@ -11,6 +11,7 @@ The central PostgreSQL schema uses UUID primary keys and organization-scoped for
 - riders, assignments, agreements, documents, attendance, and incidents
 - odometer, maintenance, insurance, and licensing records
 - financial transactions
+- chart of accounts, journal entries and lines, reconciliation snapshots
 - audit logs and notifications
 - financial targets and milestones
 - organization documents
@@ -86,6 +87,35 @@ are short-lived.
 The rider statement lists transactions explicitly linked to that rider. It
 does not fabricate amounts or infer earnings from mileage; only `posted`
 transactions contribute to posted totals.
+
+## Financial management engine
+
+Apply `202612230001_financial_management_engine.sql` after the daily operations
+migration. It adds organization-specific accounts, balanced immutable journal
+postings, account reconciliations, a financial report permission, target
+metrics/history, and daily, weekly, monthly, cash-flow, motorcycle, rider,
+outstanding-balance, expense, and target-progress views.
+
+Finance users submit classified records through `submit_financial_transaction`;
+only a founder can post them through `approve_financial_transaction`. The
+approval RPC creates the journal and posts its source transaction atomically.
+Approved rider reports can be linked to a pending remittance record, but a
+finance user must choose the actual cash, M-Pesa, or bank channel. The founder
+then approves that transaction as usual. Reconciliation records preserve
+statement-to-book variance without silently creating an adjustment.
+
+The database enforces balanced postings, supported categories, currency and
+decimal validation, counterparty settlement limits, and a posted-profit cap on
+distributions. Journal entries and lines are append-only after posting. Finance
+reports are restricted by organization membership plus founder/financial
+permissions. Financial transactions are also visible to rider managers for
+statements and to riders only for their own linked records; a rider's approved
+operational report remains available through the rider/manager policies.
+
+See [FINANCIAL_MODEL.md](./FINANCIAL_MODEL.md) for posting rules, report
+formulas, limitations, and the known-value pgTAP example. Historical
+transactions are not automatically categorized or posted; the migration
+deliberately avoids guessing their channel or accounting treatment.
 
 ## Daily operations
 
@@ -300,6 +330,12 @@ the local Supabase containers and can take several minutes. These commands use a
 local development database and do not apply changes to your hosted Supabase
 project. `supabase db reset` deletes and rebuilds only that local database from
 the repository migrations and seed file.
+
+If the CLI cannot resolve its configured PostgREST image, `npx supabase start
+--exclude postgrest` can be used for database-only migration/pgTAP testing after
+the Postgres container is available. That mode has no REST API and cannot run
+the browser sign-in or application workflow. Do not treat an attempted startup
+as successful until `npx supabase status` reports a running database.
 
 To try the application against this local project, get its local API URL and
 anon key from `npx supabase status`, use those values for

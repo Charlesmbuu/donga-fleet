@@ -124,3 +124,49 @@ Status: Implemented locally; Supabase migration and workflow execution pending
 - `npm run check` passed: lint, TypeScript, and production build.
 - `npm run db:test` could not connect to the local PostgreSQL endpoint
   (`127.0.0.1:54322`); database migration and pgTAP results remain unverified.
+
+## Mission 05 — Financial Management Engine
+
+Status: Implemented locally; database migration and workflow execution pending
+
+### Completed
+
+- Organization-specific chart of accounts and validated financial transaction
+  RPCs for revenue, expenses, remittances, receivables, payables, assets, loans,
+  capital, stakeholder obligations, distributions, refunds, and transfers.
+- Founder-only atomic posting to balanced, immutable journal entries.
+- Settlement limits for receivables, payables, stakeholder obligations, and
+  loan principal; proposed distributions cannot exceed posted unallocated
+  profit.
+- Cash, M-Pesa, and bank reconciliation snapshots with preserved variance.
+- Daily, weekly, monthly P&L, cash flow, motorcycle profitability, rider
+  performance, outstanding balances, expense analysis, and target-progress
+  views.
+- Configurable financial target metrics and milestone change history.
+- Financial management UI with transaction review, approved rider remittances,
+  reconciliation, reporting, targets, validation, and confirmation prompts.
+- pgTAP assertions for a known KES revenue/expense example, posting balance,
+  permissions, distribution limits, cash separation, transfer exclusion, and
+  duplicate remittance prevention.
+- `FINANCIAL_MODEL.md` documents formulas, classifications, and limitations.
+
+### Pending verification
+
+- The new migration and pgTAP suite have not been executed against PostgreSQL.
+  `npm.cmd run db:test` failed to connect to `127.0.0.1:54322`; run
+  `npm.cmd run db:start`, then `npm.cmd run db:reset` and
+  `npm.cmd run db:test` after the local Supabase containers are available.
+- Docker Engine responds, but `npm.cmd run db:start` cannot resolve
+  `postgrest:v17.2` from the configured registries. A reduced startup attempt
+  excluding PostgREST was stopped after the required Postgres and Storage
+  images remained incomplete; no local database container is running.
+- Complete browser smoke tests with founder and finance Auth users. No live
+  financial data or successful database migration is claimed.
+- Existing pre-ledger transactions are not automatically classified or
+  backfilled; financial reports only include transactions posted through the
+  new journal.
+
+### Local validation
+
+- `npm.cmd run check` passed: lint, TypeScript, and production build.
+- PostgreSQL migration and pgTAP execution remain pending.
