@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BarChart3, Leaf, Route, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { PublicGrowthSection } from "@/components/growth/public-growth-section";
 
 export default function Home() {
   return (
@@ -34,6 +35,12 @@ export default function Home() {
             className="hover:text-foreground transition-colors"
           >
             Approach
+          </a>
+          <a
+            href="#services"
+            className="hover:text-foreground transition-colors"
+          >
+            Services
           </a>
           <Link href="/dashboard" className="text-foreground">
             Founder portal
@@ -98,8 +105,8 @@ export default function Home() {
             <div className="my-8 grid grid-cols-2 gap-3">
               {[
                 ["Fleet visibility", "Live operations"],
-                ["Owner value", "Transparent returns"],
-                ["Asset health", "Predictive insight"],
+                ["Stakeholder records", "Agreement-based governance"],
+                ["Asset health", "Maintenance history"],
                 ["Shared growth", "Clear governance"],
               ].map(([title, detail]) => (
                 <div
@@ -169,6 +176,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <PublicGrowthSection />
     </main>
   );
 }

@@ -6,6 +6,9 @@
 - `src/app/dashboard/layout.tsx` contains the application shell.
 - `src/app/dashboard/*` contains founder workspace routes.
 - `src/app/login/page.tsx` contains sign-in for existing Supabase Auth users.
+- `src/app/stakeholder/page.tsx` contains the identity-linked stakeholder portal.
+- `src/app/dashboard/growth/page.tsx` manages public services, customers,
+  service requests, partnership enquiries, and recruitment applications.
 - `src/app/dashboard/fleet/page.tsx` and `src/app/dashboard/riders/page.tsx` expose live operations.
 - `src/app/dashboard/operations/page.tsx` exposes rider daily reporting and manager review.
 - `src/app/dashboard/transactions/page.tsx` exposes the financial management workspace.
@@ -17,6 +20,11 @@
 - `src/components/fleet/*` and `src/components/riders/*` implement the fleet and rider workflows.
 - `src/components/operations/*` implements shift reporting, evidence, reconciliation, and operational review.
 - `src/components/finance/*` implements pending transactions, founder posting, remittances, reconciliations, reports, targets, and milestones.
+- `src/components/stakeholders/*` implements stakeholder administration,
+  approval proposals, private agreement access, ownership views, and posted
+  transaction statements.
+- `src/components/growth/*` implements public intake and the internal customer
+  and growth workflows.
 - `src/components/workspace/*` contains organization-aware access gating, sign-in, and shared form controls.
 - `src/components/dashboard-chart.tsx` is a client component for Recharts visualization.
 - `src/components/pwa-register.tsx` registers the PWA service worker in production.
@@ -28,6 +36,8 @@
 - `src/lib/fleet/types.ts` contains the operational record types and strict database response helpers.
 - `src/lib/validations/founder.ts` contains initial Zod founder profile validation.
 - `src/lib/validations/fleet.ts` validates fleet, rider, attendance, and incident form input.
+- `src/lib/validations/stakeholder.ts` and `growth.ts` validate stakeholder
+  proposals, public intake, and service listings.
 
 ## Fleet and rider data
 
@@ -78,6 +88,40 @@
 - Historic transactions are not backfilled because their financial category
   and payment channel cannot safely be inferred. See `FINANCIAL_MODEL.md` for
   formulas and limitations.
+
+  ## Stakeholders and governance
+  - Migration `202612240001_stakeholder_governance_portal.sql` adds stakeholder
+    relationship roles, configurable agreement terms and immutable version
+    history, founder-reviewed governance requests, account linking, and a
+    stakeholder-specific financial statement.
+  - Stakeholders and agreements are no longer visible to every organization
+    member by default. RLS exposes only authorized managers/founders or the
+    identity-linked stakeholder. Legal ownership writes and agreement changes
+    are applied through the founder review function.
+  - `/stakeholder` uses the caller's linked identity; motorcycle details are
+    exposed through a narrow owner-filtered view. Agreement objects are private
+    and only readable when attached to the stakeholder's agreement history.
+  - Governance approval is not financial posting. Withdrawals, distributions,
+    and expenditures still need a separately verified transaction in the
+    financial engine. No equity or profit share is inferred from contributions.
+  - See `STAKEHOLDER_MODEL.md` for operational rules and statements.
+
+  ## Customer acquisition and growth
+  - Migration `202612240002_customer_growth_platform.sql` adds a founder-managed
+    public business profile and service catalog, private customer records,
+    service requests, partnership enquiries, rider applications, and workflow
+    history.
+  - Public forms use validated database functions. They do not receive
+    organization IDs from the browser and cannot read customer or application
+    records. Public service requests require a service that is explicitly active
+    and published under a published business profile.
+  - Managers review requests through database-validated status transitions and
+    may assign only active organization members. Public forms do not create
+    accounts or send messages, accept uploaded files, or invoke third-party
+    integrations.
+  - See `INTEGRATIONS.md` for credential, approval, and deployment prerequisites.
+    Public intake still needs a production anti-abuse layer before broad
+    promotion.
 
 ## Design system
 

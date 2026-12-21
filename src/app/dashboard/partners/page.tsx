@@ -1,11 +1,8 @@
+import type { Metadata } from "next";
+import { StakeholderWorkspacePage } from "@/components/stakeholders/stakeholder-workspace-page";
+
+export const metadata: Metadata = { title: "Stakeholders" };
+
 export default function PartnersPage() {
-  return (
-    <section>
-      <h1 className="text-3xl font-semibold tracking-tight">Partners</h1>
-      <p className="text-muted-foreground mt-2">
-        Partner records and ownership relationships will appear here after
-        service configuration.
-      </p>
-    </section>
-  );
+  return <StakeholderWorkspacePage />;
 }

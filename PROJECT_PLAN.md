@@ -36,8 +36,29 @@ local database at `127.0.0.1:54322` is not currently accepting connections.
 Docker Engine responds, but the Supabase CLI cannot resolve its configured
 `postgrest:v17.2` image.
 
+## Mission 06
+
+Implemented locally: configurable stakeholder roles and agreements, founder
+approval proposals, effective-dated motorcycle ownership changes, immutable
+approval/agreement history, verified account linking, a stakeholder-only
+portal, private agreement access, and posted-transaction CSV statements.
+PostgreSQL RLS and founder RPCs are authoritative. Database tests are authored
+but remain pending execution against a working Supabase project.
+
+## Mission 07
+
+Implemented locally: public service listings that require explicit publication,
+customer registration, service requests, partnership enquiries, rider
+applications, internal customer history, service triage/assignment/closure,
+recruitment and partnership status tracking, and documented integration
+boundaries. Public submissions use database validation and cannot read private
+records. The local database tests remain pending; public anti-abuse controls
+must be configured before broad promotion.
+
 ## Next
 
 - Start or configure a local/development Supabase project and run the complete migration/pgTAP suite.
+- Resolve any migration or RLS failures from Missions 06 and 07, then test founder, stakeholder, public intake, and growth-management flows with development accounts.
+- Configure and verify a production anti-abuse layer before directing public traffic to customer intake.
 - Smoke-test founder and finance accounts through transaction submission, approval, remittance posting, reconciliation, reports, targets, and milestones.
 - Verify sign-in, fleet, rider, and daily-operation workflows against the same configured project.

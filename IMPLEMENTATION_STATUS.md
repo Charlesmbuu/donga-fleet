@@ -170,3 +170,63 @@ Status: Implemented locally; database migration and workflow execution pending
 
 - `npm.cmd run check` passed: lint, TypeScript, and production build.
 - PostgreSQL migration and pgTAP execution remain pending.
+
+## Mission 06 — Stakeholder Management
+
+Status: Implemented locally; PostgreSQL/RLS execution pending
+
+### Completed
+
+- Added multi-role stakeholder classification for founders, shareholders,
+  motorcycle owners, capital contributors, lenders, operational partners, and
+  other contractual stakeholders.
+- Added configurable agreement terms for explicit fixed payments, payment
+  frequency, percentage basis, capital commitments, loans, and interest.
+- Added founder-reviewed proposals for new/changed agreements, legal ownership,
+  withdrawals, distributions, and major expenditures. Rejections require a
+  reason; legal ownership and agreements cannot be changed directly by clients.
+- Preserved agreement versions, request submissions, review history, and audit
+  entries. Financial governance approval does not create or post ledger data.
+- Added founder-controlled linking to existing Auth users and the
+  `/stakeholder` portal. RLS limits portal-only users to their own agreements,
+  motorcycle ownership, requests, history, and posted transactions.
+- Added private signed-agreement storage access and CSV statement downloads.
+- Added `STAKEHOLDER_MODEL.md` and pgTAP coverage in
+  `supabase/tests/stakeholder_growth.test.sql`.
+
+### Pending verification
+
+- Apply `202612240001_stakeholder_governance_portal.sql` and run the new policy
+  tests against a configured Supabase project.
+- Verify stakeholder login, agreement file access, and statement downloads with
+  development accounts. Account linking requires the user to exist in Supabase
+  Auth; this workflow does not send invitations.
+
+## Mission 07 — Customer Acquisition and Business Growth
+
+Status: Implemented locally; PostgreSQL/public workflow verification pending
+
+### Completed
+
+- Added a founder-managed public business profile and service catalog. A
+  listing appears publicly only when the profile is published and the service
+  is explicitly active and published.
+- Added public customer registration, published-service requests, partnership
+  enquiries, and rider applications through validated database functions.
+- Added private customer records and service history, service request
+  triage/assignment/progress/completion/closure, partnership review, and rider
+  recruitment status workflows with activity history.
+- Public submissions cannot read private customer/application data, choose an
+  organization ID, or submit a service request for an unpublished service.
+- Added `INTEGRATIONS.md`; no M-Pesa, messaging, mapping, or corporate API is
+  represented as implemented.
+
+### Pending verification and production readiness
+
+- Apply `202612240002_customer_growth_platform.sql` and run the new pgTAP tests
+  against a configured Supabase project.
+- Configure and verify rate limiting/CAPTCHA and privacy notices before broad
+  public promotion. Intake currently does not include IP-based throttling,
+  CAPTCHA, email delivery, or document upload.
+- Exercise service request and rider recruitment workflows with development
+  accounts; confirm only genuinely deliverable services are published.

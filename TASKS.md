@@ -53,3 +53,27 @@
 - [x] Document financial formulas and limitations in FINANCIAL_MODEL.md
 - [ ] Apply the migration and execute pgTAP against a configured Supabase project
 - [ ] Smoke-test founder and finance workflows with development Auth users
+
+## Stakeholder Management
+
+- [x] Add stakeholder classifications for founders, shareholders, asset owners, capital contributors, lenders, partners, and other contractual parties
+- [x] Add configurable agreement financial terms without assuming equity or default payment arrangements
+- [x] Require founder approval for agreement and ownership changes, withdrawals, distributions, and major expenditure requests
+- [x] Preserve agreement versions, request decisions, and audit history
+- [x] Add identity-linked stakeholder portal with RLS isolation and posted-only CSV statements
+- [x] Add private agreement document access scoped to the linked stakeholder
+- [x] Add stakeholder model and pgTAP policy coverage
+- [ ] Apply migration and execute stakeholder policy tests on configured Supabase
+- [ ] Smoke-test identity linking, agreement documents, ownership, and statements
+
+## Customer Acquisition and Business Growth
+
+- [x] Add public business profile and explicit service publication controls
+- [x] Add customer registration, service request, corporate partnership, and rider recruitment intake
+- [x] Add private customer records and service history
+- [x] Add request assignment, triage, completion, closure, and recruitment review workflows
+- [x] Validate public requests server-side and prevent public reading of private records
+- [x] Document external integration credentials, approvals, and boundaries
+- [x] Add pgTAP coverage for public intake privacy and workflow transitions
+- [ ] Apply migration and execute customer/growth policy tests on configured Supabase
+- [ ] Configure production anti-abuse controls and confirm deliverable services before public promotion

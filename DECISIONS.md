@@ -60,3 +60,25 @@ The dashboard's unallocated-profit figure is an operational estimate, not legal
 or statutory approval for a distribution. It excludes opening retained
 earnings, reserves, taxes, and cash-availability tests; founder review remains
 required, and qualified accounting review is still necessary.
+
+## Stakeholder governance and portal
+
+Stakeholder categories and agreement terms are explicit records, not implied
+ownership. No contribution automatically grants equity, no share is assumed
+equal, and no payment frequency or percentage arrangement is defaulted.
+Agreement and legal ownership changes require an approved founder request.
+Governance approvals for a withdrawal, distribution, or expenditure are not
+financial postings; the finance workflow remains responsible for creating and
+posting the actual transaction. Portal access is linked by a founder to an
+existing verified Auth user and is restricted by RLS to that stakeholder's
+records.
+
+## Public service and customer intake
+
+The public website lists only services that an authorized manager has
+explicitly marked active and published. No service is seeded or claimed as
+available. Public submissions use database functions tied to the published
+business profile, and private intake data is readable only by authorized
+growth managers. External integrations are not enabled until approved
+credentials and operational prerequisites are configured. Public intake must
+receive an anti-abuse layer before broad promotion.

@@ -27,6 +27,10 @@ apply all migrations, bootstrap a founder, and sign in at `/login`.
 
 Supabase configuration is not active until values are supplied in `.env.local`.
 Hosted migration and authorization tests must pass before production use.
+Missions 06 and 07 include additional migrations and pgTAP policy tests;
+execute them against a configured Supabase project before using the stakeholder
+portal or public intake. Review `STAKEHOLDER_MODEL.md` and `INTEGRATIONS.md`
+before linking accounts or publishing services.
 
 ## Quality workflow
 
@@ -48,7 +52,9 @@ npm run check
 - `/dashboard/fleet` — fleet records and operations
 - `/dashboard/riders` — rider profiles and operations
 - `/login` — Supabase email/password sign-in
-- `/dashboard/partners` — partner workspace foundation
+- `/dashboard/partners` — stakeholder agreements and governance
+- `/dashboard/growth` — customer, service, partnership, and recruitment management
+- `/stakeholder` — identity-linked stakeholder portal
 - `/dashboard/transactions` — transaction workspace foundation
 - `/dashboard/settings` — settings workspace foundation
 

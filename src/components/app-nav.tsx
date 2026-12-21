@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   ReceiptText,
   Settings,
+  TrendingUp,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -22,8 +23,9 @@ const items = [
     href: "/dashboard/operations",
     icon: ClipboardList,
   },
-  { title: "Partners", href: "/dashboard/partners", icon: Users },
+  { title: "Stakeholders", href: "/dashboard/partners", icon: Users },
   { title: "Transactions", href: "/dashboard/transactions", icon: ReceiptText },
+  { title: "Customer & Growth", href: "/dashboard/growth", icon: TrendingUp },
   { title: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
