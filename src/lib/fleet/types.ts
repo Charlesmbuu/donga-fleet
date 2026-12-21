@@ -14,6 +14,7 @@ export type Motorcycle = {
 
 export type Rider = {
   id: string;
+  profile_id?: string | null;
   full_name: string;
   phone: string | null;
   license_number: string | null;

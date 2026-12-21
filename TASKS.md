@@ -27,3 +27,15 @@
 - [x] Add Supabase password sign-in for existing Auth users
 - [x] Add pgTAP coverage for reassignment, organization isolation, and ownership totals
 - [ ] Apply the new migration and execute workflows in a configured Supabase project
+
+## Daily Operations Engine
+
+- [x] Add agreement-linked daily/weekly fixed and percentage remittance terms
+- [x] Link rider profiles to active organization Auth members with database enforcement
+- [x] Build rider shift opening, activity, collections, expenses, evidence, closing, and submission
+- [x] Calculate report totals, remittance expectations, outstanding balances, and discrepancies in PostgreSQL
+- [x] Add manager review, rejection/correction, approval, and approved-record immutability
+- [x] Add rider daily statements, motorcycle activity summaries, and operations alerts
+- [x] Add development pgTAP fixtures for complete daily and weekly workflows
+- [ ] Apply migration and run pgTAP against a configured Supabase project
+- [ ] Test rider and manager workflows with development Auth accounts and Storage

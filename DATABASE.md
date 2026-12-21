@@ -87,6 +87,54 @@ The rider statement lists transactions explicitly linked to that rider. It
 does not fabricate amounts or infer earnings from mileage; only `posted`
 transactions contribute to posted totals.
 
+## Daily operations
+
+Apply `202612220001_daily_operations_engine.sql` after the fleet and rider
+migration. It adds:
+
+- Rider payment arrangements tied to an active agreement, its recorded signing
+  date, and a private `signed_agreement` document. Terms can be daily or weekly,
+  fixed or percentage-based, and percentage terms specify whether expenses
+  reduce the collections basis. Weekly arrangements include their due weekday.
+- One daily report per rider and date, with an opening motorcycle/odometer/
+  fuel/condition snapshot, typed trip and service activity, cash/M-Pesa/other
+  collections, categorized expenses, optional evidence, closing declarations,
+  actual remittance, computed expectation, and manager review.
+- Organization-scoped statement and motorcycle activity views, plus manager
+  alerts for missing reports and overdue fixed remittances.
+
+The manager links a rider only to an active organization member account.
+PostgreSQL validates that relationship and remains authoritative for all
+permissions. Riders open shifts through `start_daily_operation_report`, add
+activity while reports are open or returned, and submit through
+`submit_daily_operation_report`. Managers review through
+`review_daily_operation_report`; rejection requires a reason, and approval of
+a discrepancy, outstanding balance, or unknown payment expectation requires a
+review note. Approved reports and their activity are immutable. Approval also
+adds the closing odometer to the motorcycle reading history.
+
+No payment expectation is inferred when a rider has no effective signed
+arrangement; it remains unknown and requires manager acknowledgement. Daily
+and weekly percentage calculations use recorded activity and actual reported
+remittances. Missing-report alerts cover the preceding seven calendar days;
+late or rejected reports remain visible for follow-up. Weekly percentage
+calculations use the submitted and approved reports available for that week,
+so missing-report alerts are important when reviewing a due-week total.
+
+Daily-operation evidence uses the private
+`<organization-id>/daily-operations/<report-id>/...` path. Storage policies
+scope reads and uploads to the linked rider or an authorized manager. Evidence
+attached to reports cannot be deleted through the general organization
+document policy; unreferenced uploads can be cleaned up.
+
+The pgTAP suite includes development fixtures for account linking, signed
+agreements, daily fixed and weekly percentage arrangements, opening/activity/
+closing, discrepancy detection, duplicate prevention, rejection and
+resubmission, manager approval, odometer history, and approved-record
+immutability. Run it in a configured local or development Supabase project
+using the commands below; these fixtures are test-only and do not create
+production financial records.
+
 ## Founder setup
 
 1. Create a Supabase project.
@@ -227,3 +275,6 @@ Tests must verify:
 - cross-organization denial
 - approved transaction immutability
 - audit coverage
+- daily opening, activity, closing, and manager review
+- configured remittance calculations and discrepancy detection
+- duplicate prevention and approved-report immutability

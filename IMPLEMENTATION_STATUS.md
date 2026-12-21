@@ -81,3 +81,41 @@ Status: Implemented; hosted Supabase verification pending
 - Apply migration `202612210001_fleet_rider_management.sql` and execute pgTAP tests against a responsive local Docker-backed or hosted Supabase project.
 - Execute registration, reassignment, document, attendance, incident, and statement workflows with real organization roles.
 - The new sign-in route supports existing Supabase Auth users; account creation and password recovery remain outside this mission.
+
+## Mission 04 — Daily Operations Engine
+
+Status: Implemented locally; Supabase migration and workflow execution pending
+
+### Completed
+
+- Agreement-linked daily/weekly fixed or percentage remittance arrangements,
+  including gross-collections or collections-less-expenses percentage bases.
+- Manager-controlled rider account linking to active organization members and
+  validation that active payment terms reference signed rider agreements and
+  private signed-agreement documents.
+- Mobile rider shift opening, typed activity and optional private evidence,
+  closing declarations, actual remittance, and submission.
+- Database-calculated cash/M-Pesa/total collections, expenses, remittance
+  expectation, outstanding balance, and declaration discrepancies.
+- Manager review, required rejection reasons, acknowledgement notes for
+  discrepancies or unknown terms, rejection/resubmission, and approved-record
+  immutability.
+- Rider daily statements, motorcycle activity summaries, missing-report and
+  overdue-fixed-remittance alerts, and closing odometer history.
+- pgTAP development fixtures for the opening-to-closing, daily fixed, weekly
+  percentage, correction, review, duplicate, and immutability workflows.
+
+### Pending verification
+
+- Apply `202612220001_daily_operations_engine.sql` in a configured local or
+  hosted Supabase project and execute the pgTAP suite.
+- Complete browser workflow testing with development Auth accounts and private
+  Storage evidence. No Supabase project/configuration or responsive local
+  database is available in this workspace, so these checks are not claimed as
+  passed.
+
+### Local validation
+
+- `npm run check` passed: lint, TypeScript, and production build.
+- `npm run db:test` could not connect to the local PostgreSQL endpoint
+  (`127.0.0.1:54322`); database migration and pgTAP results remain unverified.

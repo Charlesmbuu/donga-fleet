@@ -40,6 +40,8 @@ type RiderAgreement = {
   effective_date: string;
   expiry_date: string | null;
   status: string;
+  signed_at: string | null;
+  document_path: string | null;
 };
 
 type RiderDocument = {
@@ -123,6 +125,8 @@ export function RiderManagement({ access }: { access: WorkspaceAccess }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [editing, setEditing] = useState<Rider | null>(null);
+  const [agreementRiderId, setAgreementRiderId] = useState("");
+  const [agreementDocumentPath, setAgreementDocumentPath] = useState("");
   const canManageRiders = organization.permissions.includes("manage_riders");
   const canManageFleet = organization.permissions.includes("manage_fleet");
 
@@ -140,7 +144,9 @@ export function RiderManagement({ access }: { access: WorkspaceAccess }) {
     ] = await Promise.all([
       client
         .from("riders")
-        .select("id, full_name, phone, license_number, status, availability")
+        .select(
+          "id, profile_id, full_name, phone, license_number, status, availability",
+        )
         .eq("organization_id", orgId),
       client.from("motorcycles").select("*").eq("organization_id", orgId),
       client
@@ -153,7 +159,7 @@ export function RiderManagement({ access }: { access: WorkspaceAccess }) {
       client
         .from("rider_agreements")
         .select(
-          "id, rider_id, title, terms, effective_date, expiry_date, status",
+          "id, rider_id, title, terms, effective_date, expiry_date, status, signed_at, document_path",
         )
         .eq("organization_id", orgId)
         .order("effective_date", { ascending: false }),
@@ -424,6 +430,8 @@ export function RiderManagement({ access }: { access: WorkspaceAccess }) {
       effectiveDate: formText(values, "effectiveDate"),
       expiryDate: formText(values, "expiryDate"),
       status: formText(values, "agreementStatus"),
+      signedAt: formText(values, "signedAt"),
+      signedDocumentPath: formText(values, "signedDocumentPath"),
     });
     if (!parsed.success) {
       setError(
@@ -442,9 +450,15 @@ export function RiderManagement({ access }: { access: WorkspaceAccess }) {
         effective_date: agreement.effectiveDate,
         expiry_date: agreement.expiryDate || null,
         status: agreement.status,
+        signed_at: agreement.signedAt
+          ? new Date(agreement.signedAt).toISOString()
+          : null,
+        document_path: agreement.signedDocumentPath || null,
       });
       isError(result);
       form.reset();
+      setAgreementRiderId("");
+      setAgreementDocumentPath("");
     }, "Rider agreement recorded.");
   }
 
@@ -773,7 +787,15 @@ export function RiderManagement({ access }: { access: WorkspaceAccess }) {
               onSubmit={saveAgreement}
             >
               <FormField label="Rider">
-                <SelectInput name="agreementRiderId" required>
+                <SelectInput
+                  name="agreementRiderId"
+                  value={agreementRiderId}
+                  onChange={(event) => {
+                    setAgreementRiderId(event.target.value);
+                    setAgreementDocumentPath("");
+                  }}
+                  required
+                >
                   <option value="">Select rider</option>
                   {data.riders
                     .filter((rider) => rider.status !== "archived")
@@ -808,6 +830,34 @@ export function RiderManagement({ access }: { access: WorkspaceAccess }) {
                   <option value="active">Active</option>
                   <option value="suspended">Suspended</option>
                   <option value="terminated">Terminated</option>
+                </SelectInput>
+              </FormField>
+              <FormField label="Signed at (required for active agreements)">
+                <TextInput name="signedAt" type="datetime-local" />
+              </FormField>
+              <FormField label="Signed agreement document">
+                <SelectInput
+                  name="signedDocumentPath"
+                  value={agreementDocumentPath}
+                  onChange={(event) =>
+                    setAgreementDocumentPath(event.target.value)
+                  }
+                >
+                  <option value="">Select a signed_agreement document</option>
+                  {data.documents
+                    .filter(
+                      (document) =>
+                        document.rider_id === agreementRiderId &&
+                        document.document_type === "signed_agreement",
+                    )
+                    .map((document) => (
+                      <option
+                        key={document.id}
+                        value={document.storage_object_path}
+                      >
+                        {document.name}
+                      </option>
+                    ))}
                 </SelectInput>
               </FormField>
               <FormField label="Terms summary" className="sm:col-span-2">
@@ -901,7 +951,7 @@ export function RiderManagement({ access }: { access: WorkspaceAccess }) {
               <FormField label="Document type">
                 <TextInput
                   name="documentType"
-                  placeholder="Licence, ID, etc."
+                  placeholder="Licence, ID, signed_agreement, etc."
                   minLength={2}
                   maxLength={80}
                   required
