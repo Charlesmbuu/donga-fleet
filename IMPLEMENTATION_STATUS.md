@@ -231,3 +231,59 @@ Status: Implemented locally; PostgreSQL/public workflow verification pending
   CAPTCHA, email delivery, or document upload.
 - Exercise service request and rider recruitment workflows with development
   accounts; confirm only genuinely deliverable services are published.
+
+## Mission 08 — Automation and Business Intelligence
+
+Status: Implemented locally; migration and pgTAP execution pending
+
+### Completed
+
+- Added permission-scoped live alerts for missing reports, overdue remittances,
+  submitted/approved remittance discrepancies, expiring insurance/licensing,
+  upcoming/overdue maintenance, positive posted outstanding balances, and
+  expense categories rising more than 50% above their previous three-month
+  monthly average.
+- Added monthly motorcycle contribution based only on posted, motorcycle-
+  attributed journal entries; the UI identifies negative monthly contribution
+  without interpreting missing attribution as a loss.
+- Added weekly/monthly posted summaries and actual-versus-configured target
+  progress to `/dashboard/intelligence`.
+- Added deterministic supported-question responses for last month's profit,
+  motorcycle contribution, rider remittances, expenses, and expansion scenarios.
+  No external AI provider receives user questions or business records.
+- Added break-even and fleet-capacity/expansion calculations with visible
+  user-entered assumptions; expansion is a simple historical run-rate scenario,
+  not a forecast.
+- Added `BUSINESS_INTELLIGENCE.md` documenting calculations, access/privacy,
+  AI usage/cost, thresholds, and automation delivery limitations.
+- Added pgTAP coverage for attributed motorcycle calculations, alert generation,
+  and permission/organization isolation.
+
+### Pending verification and limitations
+
+- Apply `202612250001_automation_business_intelligence.sql` and run the full
+  pgTAP suite against a configured Supabase project. Local Supabase startup is
+  still blocked by Docker's `http.docker.internal` proxy DNS timeout.
+- Complete role-based browser tests with founder, finance, fleet, and rider
+  manager accounts.
+- Alerts are recalculated when the intelligence workspace loads; persistent
+  notifications and scheduled/email/SMS/push delivery are not implemented.
+  Opening/closing schedules and stakeholder reporting deadlines are not
+  currently modeled and are not inferred.
+- AI is deliberately limited to deterministic, data-grounded supported
+  questions; no hosted LLM integration or AI operating cost is enabled.
+
+### Local validation
+
+- `npm.cmd run check` passed: lint, TypeScript, and production build. The new
+  `/dashboard/intelligence` route was included in the production build.
+- `npm.cmd run db:test` could not connect to `127.0.0.1:54322`; the migration and
+  pgTAP assertions have not been executed against PostgreSQL.
+
+## Mission 09 — Sustainable Mobility
+
+Status: Not started
+
+## Mission 10 — Production Readiness and Deployment
+
+Status: Not started; hosted database verification and earlier mission smoke tests remain blockers

@@ -55,10 +55,21 @@ boundaries. Public submissions use database validation and cannot read private
 records. The local database tests remain pending; public anti-abuse controls
 must be configured before broad promotion.
 
+## Mission 08
+
+Implemented locally: permission-scoped operational/financial alerts,
+motorcycle monthly profitability, weekly and monthly verified summaries,
+target comparison, deterministic supported business questions, and
+assumption-based break-even/expansion scenarios. No external AI service is
+used. Migration and pgTAP tests are authored; database execution remains
+pending. Scheduled email/SMS/push delivery and stakeholder deadlines are not
+configured.
+
 ## Next
 
 - Start or configure a local/development Supabase project and run the complete migration/pgTAP suite.
-- Resolve any migration or RLS failures from Missions 06 and 07, then test founder, stakeholder, public intake, and growth-management flows with development accounts.
+- Resolve migration or RLS failures from Missions 06–08, then test founder, stakeholder, public intake, growth-management, and intelligence workflows with development accounts.
 - Configure and verify a production anti-abuse layer before directing public traffic to customer intake.
 - Smoke-test founder and finance accounts through transaction submission, approval, remittance posting, reconciliation, reports, targets, and milestones.
 - Verify sign-in, fleet, rider, and daily-operation workflows against the same configured project.
+- Continue Missions 09 and 10; do not claim production readiness until their checks and hosted database verification pass.

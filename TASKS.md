@@ -77,3 +77,31 @@
 - [x] Add pgTAP coverage for public intake privacy and workflow transitions
 - [ ] Apply migration and execute customer/growth policy tests on configured Supabase
 - [ ] Configure production anti-abuse controls and confirm deliverable services before public promotion
+
+## Automation and Business Intelligence
+
+- [x] Add permission-scoped operational and financial alert views
+- [x] Add compliance, maintenance, remittance, outstanding balance, and expense-spike conditions
+- [x] Add posted motorcycle monthly contribution and negative-contribution identification
+- [x] Add weekly/monthly verified summaries and actual-versus-target comparison
+- [x] Add deterministic supported business questions without external model calls
+- [x] Add transparent break-even, expansion, and capacity scenarios using explicit assumptions
+- [x] Document data privacy, AI usage/cost, formulas, and delivery limitations
+- [x] Add pgTAP calculations and authorization coverage
+- [ ] Apply migration and run pgTAP against a configured Supabase project
+- [ ] Run founder, finance, fleet, and rider-manager browser smoke tests
+- [ ] Configure scheduled reminders and external delivery only after provider, schedules, and recipient preferences are approved
+
+## Sustainable Mobility
+
+- [ ] Model motorcycle energy source, fuel/energy use, distance, downtime, emissions, and battery/charging
+- [ ] Add environmental reporting with documented emission factors and uncertainty
+- [ ] Add evidence-based efficiency opportunities and distinguish environmental reports from ledger accounting
+
+## Production Readiness and Deployment
+
+- [ ] Complete authentication, authorization, RLS, migrations, integrity, mobile, accessibility, performance, and error-handling review
+- [ ] Run unit, integration, and end-to-end workflows against a configured Supabase project
+- [ ] Document Vercel/Supabase deployment, founder, rider, stakeholder, financial, and backup/recovery procedures
+- [ ] Produce a final test report and outstanding limitations report
+- [ ] Mark production readiness only after security and live workflow checks pass

@@ -82,3 +82,21 @@ business profile, and private intake data is readable only by authorized
 growth managers. External integrations are not enabled until approved
 credentials and operational prerequisites are configured. Public intake must
 receive an anti-abuse layer before broad promotion.
+
+## Automation and management intelligence
+
+Intelligence questions must resolve to deterministic queries over records the
+current role is authorized to read. The current question interface does not call
+an external AI service; it only answers supported intents and discloses the
+calculation period/source. Financial summaries include posted entries only,
+motorcycle contribution requires explicit journal attribution, and missing
+records are not silently interpreted as zero. Break-even/expansion calculators
+must label user-entered assumptions and must not present simple run-rate
+scenarios as forecasts.
+
+Live view-based alerts are not durable notifications and do not imply scheduled
+or external delivery. Reminder timing must not be inferred without an explicit
+shift schedule or agreement deadline. Any future model integration requires
+data minimization, access checks before retrieval, a provider/privacy review,
+an approved usage budget, and human control over financial, ownership, and
+contractual decisions.

@@ -12,6 +12,7 @@
 - `src/app/dashboard/fleet/page.tsx` and `src/app/dashboard/riders/page.tsx` expose live operations.
 - `src/app/dashboard/operations/page.tsx` exposes rider daily reporting and manager review.
 - `src/app/dashboard/transactions/page.tsx` exposes the financial management workspace.
+- `src/app/dashboard/intelligence/page.tsx` exposes permission-scoped reporting and business intelligence.
 
 ## Components
 
@@ -25,6 +26,9 @@
   transaction statements.
 - `src/components/growth/*` implements public intake and the internal customer
   and growth workflows.
+- `src/components/intelligence/*` implements deterministic management
+  questions, alert summaries, financial target comparisons, and explicit
+  scenario calculators.
 - `src/components/workspace/*` contains organization-aware access gating, sign-in, and shared form controls.
 - `src/components/dashboard-chart.tsx` is a client component for Recharts visualization.
 - `src/components/pwa-register.tsx` registers the PWA service worker in production.
@@ -122,6 +126,25 @@
   - See `INTEGRATIONS.md` for credential, approval, and deployment prerequisites.
     Public intake still needs a production anti-abuse layer before broad
     promotion.
+
+## Automation and business intelligence
+
+- Migration `202612250001_automation_business_intelligence.sql` adds a
+  security-invoker alert view and monthly motorcycle profitability view. Alert
+  branches apply the corresponding fleet, rider, or financial permission in
+  addition to underlying RLS.
+- Financial summaries use posted entries; motorcycle contribution includes
+  only explicitly attributed journal lines. Expense spikes compare the latest
+  complete month with the average of the prior three calendar months, and
+  maintenance alerts use the recorded odometer and latest scheduled/completed
+  service due reading.
+- `/dashboard/intelligence` reads the existing financial reports and new views
+  through the authenticated Supabase client. Its supported question intents
+  select deterministic calculations; no external AI service is called.
+- Break-even and expansion results use visible, user-supplied assumptions.
+  Page-refresh alerts are not persistent notifications or scheduled external
+  delivery. See `BUSINESS_INTELLIGENCE.md` for formula definitions, privacy,
+  costs, and limitations.
 
 ## Design system
 

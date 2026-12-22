@@ -30,7 +30,10 @@ Hosted migration and authorization tests must pass before production use.
 Missions 06 and 07 include additional migrations and pgTAP policy tests;
 execute them against a configured Supabase project before using the stakeholder
 portal or public intake. Review `STAKEHOLDER_MODEL.md` and `INTEGRATIONS.md`
-before linking accounts or publishing services.
+before linking accounts or publishing services. Mission 08 adds a
+permission-scoped intelligence workspace; apply its migration and test the
+database before relying on its reports. Review `BUSINESS_INTELLIGENCE.md` for
+formula, privacy, and automation delivery limitations.
 
 ## Quality workflow
 
@@ -56,6 +59,7 @@ npm run check
 - `/dashboard/growth` — customer, service, partnership, and recruitment management
 - `/stakeholder` — identity-linked stakeholder portal
 - `/dashboard/transactions` — transaction workspace foundation
+- `/dashboard/intelligence` — live alerts, verified summaries, and deterministic business questions
 - `/dashboard/settings` — settings workspace foundation
 
 ## Data policy
