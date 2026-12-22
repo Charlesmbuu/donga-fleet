@@ -33,7 +33,9 @@ portal or public intake. Review `STAKEHOLDER_MODEL.md` and `INTEGRATIONS.md`
 before linking accounts or publishing services. Mission 08 adds a
 permission-scoped intelligence workspace; apply its migration and test the
 database before relying on its reports. Review `BUSINESS_INTELLIGENCE.md` for
-formula, privacy, and automation delivery limitations.
+formula, privacy, and automation delivery limitations. Mission 09 adds
+measured sustainability reporting; apply and test its migration and review
+`SUSTAINABILITY_MODEL.md` before reporting environmental estimates.
 
 ## Quality workflow
 
@@ -60,6 +62,7 @@ npm run check
 - `/stakeholder` — identity-linked stakeholder portal
 - `/dashboard/transactions` — transaction workspace foundation
 - `/dashboard/intelligence` — live alerts, verified summaries, and deterministic business questions
+- `/dashboard/sustainability` — measured energy, emissions estimates, downtime, and initiatives
 - `/dashboard/settings` — settings workspace foundation
 
 ## Data policy

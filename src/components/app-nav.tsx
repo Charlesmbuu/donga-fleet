@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   CarFront,
   Bike,
+  Leaf,
   ClipboardList,
   LayoutDashboard,
   ReceiptText,
@@ -27,6 +28,7 @@ const items = [
   { title: "Stakeholders", href: "/dashboard/partners", icon: Users },
   { title: "Transactions", href: "/dashboard/transactions", icon: ReceiptText },
   { title: "Intelligence", href: "/dashboard/intelligence", icon: Sparkles },
+  { title: "Sustainability", href: "/dashboard/sustainability", icon: Leaf },
   { title: "Customer & Growth", href: "/dashboard/growth", icon: TrendingUp },
   { title: "Settings", href: "/dashboard/settings", icon: Settings },
 ];

@@ -94,9 +94,14 @@
 
 ## Sustainable Mobility
 
-- [ ] Model motorcycle energy source, fuel/energy use, distance, downtime, emissions, and battery/charging
-- [ ] Add environmental reporting with documented emission factors and uncertainty
-- [ ] Add evidence-based efficiency opportunities and distinguish environmental reports from ledger accounting
+- [x] Model motorcycle powertrain, battery details, energy source, consumption, and odometer distance
+- [x] Add source-described effective emission factors and withhold estimates when factors are missing
+- [x] Track motorcycle downtime and waste-reduction initiatives
+- [x] Add per-motorcycle environmental performance and comparable consumption review
+- [x] Keep environmental metrics separate from financial accounting and document limitations
+- [x] Add pgTAP calculation, odometer, factor, and access tests
+- [ ] Apply migration and execute pgTAP against a configured Supabase project
+- [ ] Smoke-test sustainability workflows with a fleet manager account
 
 ## Production Readiness and Deployment
 

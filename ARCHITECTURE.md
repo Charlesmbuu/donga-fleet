@@ -13,6 +13,7 @@
 - `src/app/dashboard/operations/page.tsx` exposes rider daily reporting and manager review.
 - `src/app/dashboard/transactions/page.tsx` exposes the financial management workspace.
 - `src/app/dashboard/intelligence/page.tsx` exposes permission-scoped reporting and business intelligence.
+- `src/app/dashboard/sustainability/page.tsx` exposes fleet sustainability measures.
 
 ## Components
 
@@ -29,6 +30,8 @@
 - `src/components/intelligence/*` implements deterministic management
   questions, alert summaries, financial target comparisons, and explicit
   scenario calculators.
+- `src/components/sustainability/*` implements permission-gated powertrain,
+  energy, emissions-factor, downtime, and initiative workflows.
 - `src/components/workspace/*` contains organization-aware access gating, sign-in, and shared form controls.
 - `src/components/dashboard-chart.tsx` is a client component for Recharts visualization.
 - `src/components/pwa-register.tsx` registers the PWA service worker in production.
@@ -145,6 +148,20 @@
   Page-refresh alerts are not persistent notifications or scheduled external
   delivery. See `BUSINESS_INTELLIGENCE.md` for formula definitions, privacy,
   costs, and limitations.
+
+  ## Sustainability reporting
+  - Migration `202612260001_sustainable_mobility.sql` stores powertrain and
+    battery details, measured energy use, sourced emissions factors, downtime,
+    and waste-reduction initiatives.
+  - Energy-use inserts require fleet permission, lock the motorcycle, require a
+    monotonic odometer, calculate interval distance, write odometer history, and
+    update the current reading in the same transaction.
+  - `motorcycle_sustainability_monthly` groups quantities by motorcycle, month,
+    source, and unit. It reports per-100-km consumption and emissions only when
+    an effective, user-sourced factor exists for every included measurement.
+  - No emission factor is seeded. Environmental values are estimates, separate
+    from ledger accounting. Route efficiency is unavailable without route data;
+    no carbon-neutral claim is made. See `SUSTAINABILITY_MODEL.md`.
 
 ## Design system
 

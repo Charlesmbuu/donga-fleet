@@ -100,3 +100,14 @@ shift schedule or agreement deadline. Any future model integration requires
 data minimization, access checks before retrieval, a provider/privacy review,
 an approved usage budget, and human control over financial, ownership, and
 contractual decisions.
+
+## Sustainable mobility
+
+Energy use is entered as measured quantity over an odometer-verified interval;
+the database owns the distance derivation and odometer advancement. Emissions
+factors are explicitly configured with effective dates and source descriptions;
+none are presumed. If a grouped report contains a measurement without an
+applicable factor, its estimated emissions remain unavailable rather than
+partially calculated. Environmental estimates never create ledger entries or
+support a carbon-neutral claim. Route efficiency requires route data and is not
+inferred from distance alone.

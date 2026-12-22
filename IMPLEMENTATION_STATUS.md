@@ -282,7 +282,43 @@ Status: Implemented locally; migration and pgTAP execution pending
 
 ## Mission 09 — Sustainable Mobility
 
-Status: Not started
+Status: Implemented locally; migration and pgTAP execution pending
+
+### Completed
+
+- Added motorcycle powertrain classification and optional battery capacity,
+  health, and charging notes.
+- Added measured petrol/diesel/electric/other energy-use records tied to
+  monotonic odometer readings. PostgreSQL derives interval distance and
+  advances odometer history atomically.
+- Added per-motorcycle/source/month energy use and consumption per 100 km.
+- Added effective-dated, source-described emission factors with no seeded
+  defaults. An emissions estimate is withheld if any record in a report group
+  lacks an applicable factor.
+- Added explicit downtime periods, one-open-period-per-motorcycle enforcement,
+  and waste-reduction initiative tracking, separate from financial ledger
+  records.
+- Added `/dashboard/sustainability` with consumption comparisons, sourced
+  factors, downtime, electric/hybrid counts, and initiative workflows.
+- Documented formulas and reporting limits in `SUSTAINABILITY_MODEL.md`;
+  authored `supabase/tests/sustainable_mobility.test.sql`.
+- No sensor, battery telemetry, route integration, lifecycle assessment, or
+  carbon-neutral claim is represented.
+
+### Pending verification
+
+- Apply `202612260001_sustainable_mobility.sql` and run the pgTAP suite against
+  PostgreSQL. `npm.cmd run db:test` cannot connect to `127.0.0.1:54322`, and
+  `npm.cmd run db:start` cannot connect to the Docker Desktop Linux engine named
+  pipe. Database migration and pgTAP results remain unverified.
+- Smoke-test energy entry, factor updates, odometer history, downtime, and
+  initiative workflows with a fleet manager development account.
+
+### Local validation
+
+- `npm.cmd run check` passed: lint, TypeScript, and production build. The new
+  `/dashboard/sustainability` route was included in the production build.
+- `git diff --check` passed.
 
 ## Mission 10 — Production Readiness and Deployment
 

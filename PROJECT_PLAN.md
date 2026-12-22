@@ -65,11 +65,20 @@ used. Migration and pgTAP tests are authored; database execution remains
 pending. Scheduled email/SMS/push delivery and stakeholder deadlines are not
 configured.
 
+## Mission 09
+
+Implemented locally: powertrain/battery profiles, odometer-linked fuel/energy
+use, consumption reports, user-sourced emissions factors, emissions estimates,
+downtime tracking, and waste-reduction initiative tracking. Missing factors
+remain unestimated; no carbon-neutral claim is made. Migration and pgTAP tests
+are authored; database verification remains pending.
+
 ## Next
 
 - Start or configure a local/development Supabase project and run the complete migration/pgTAP suite.
+- Restore access to the Docker Desktop Linux engine or configure a reachable development Supabase project; local database tests currently fail because the Docker engine pipe and `127.0.0.1:54322` are unavailable.
 - Resolve migration or RLS failures from Missions 06–08, then test founder, stakeholder, public intake, growth-management, and intelligence workflows with development accounts.
 - Configure and verify a production anti-abuse layer before directing public traffic to customer intake.
 - Smoke-test founder and finance accounts through transaction submission, approval, remittance posting, reconciliation, reports, targets, and milestones.
 - Verify sign-in, fleet, rider, and daily-operation workflows against the same configured project.
-- Continue Missions 09 and 10; do not claim production readiness until their checks and hosted database verification pass.
+- Continue Mission 10; do not claim production readiness until its checks and hosted database verification pass.
