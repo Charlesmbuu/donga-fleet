@@ -322,4 +322,37 @@ Status: Implemented locally; migration and pgTAP execution pending
 
 ## Mission 10 — Production Readiness and Deployment
 
-Status: Not started; hosted database verification and earlier mission smoke tests remain blockers
+Status: In progress; **not production-ready**
+
+### Completed
+
+- Reviewed current route/auth boundary: dashboard data workflows use the
+  authenticated browser client and organization-scoped PostgreSQL RLS;
+  dashboard route shells themselves do not have server-side session
+  protection. RLS remains authoritative, but server-side route protection and
+  broader role UX are not verified.
+- Removed misleading static “Founder” identity labels from the shared dashboard
+  shell, which is also used by non-founder organization roles.
+- Added deployment, founder, rider, stakeholder, and financial management
+  guides, plus backup/recovery, final test report, and outstanding limitations
+  documents.
+- Recorded actual local test results and blockers without claiming database or
+  production verification.
+
+### Pending release blockers and review
+
+- Docker Desktop Linux-engine pipe is unavailable and
+  `127.0.0.1:54322` refuses PostgreSQL connections. Migrations and pgTAP tests
+  remain unverified.
+- Run role-based browser/end-to-end workflows against a development Supabase
+  project; verify RLS, Storage access, financial integrity, and duplicate
+  prevention.
+- Review server-side route protection/session handling, role-specific
+  navigation, accessibility, and performance.
+- Configure and verify public-intake anti-abuse controls, production
+  environment settings, and a backup/restore drill.
+- Final limitations and test report remain open until all release gates pass.
+
+See `PRODUCTION_DEPLOYMENT.md`, `BACKUP_RECOVERY.md`,
+`FINAL_TEST_REPORT.md`, and `OUTSTANDING_LIMITATIONS.md`. A successful
+frontend build alone does not establish production readiness.

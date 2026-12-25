@@ -24,7 +24,7 @@ export default function DashboardLayout({
           </span>
           <div>
             <p className="text-sm font-semibold">DongaFleet</p>
-            <p className="text-muted-foreground text-xs">Founder workspace</p>
+            <p className="text-muted-foreground text-xs">Business workspace</p>
           </div>
         </Link>
         <div className="mt-8">
@@ -49,12 +49,10 @@ export default function DashboardLayout({
               <AppNav />
             </SheetContent>
           </Sheet>
-          <p className="hidden text-sm font-medium lg:block">
-            Founder dashboard
-          </p>
+          <p className="hidden text-sm font-medium lg:block">Workspace</p>
           <div className="flex items-center gap-3">
             <div className="hidden text-right sm:block">
-              <p className="text-sm font-medium">Workspace founder</p>
+              <p className="text-sm font-medium">DongaFleet</p>
               <p className="text-muted-foreground text-xs">DongaFleet</p>
             </div>
             <Avatar className="size-9">

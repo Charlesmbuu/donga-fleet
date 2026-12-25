@@ -37,6 +37,12 @@ formula, privacy, and automation delivery limitations. Mission 09 adds
 measured sustainability reporting; apply and test its migration and review
 `SUSTAINABILITY_MODEL.md` before reporting environmental estimates.
 
+Operational references: `FOUNDER_GUIDE.md`, `RIDER_GUIDE.md`,
+`STAKEHOLDER_USER_GUIDE.md`, `FINANCIAL_MANAGEMENT_GUIDE.md`,
+`PRODUCTION_DEPLOYMENT.md`, and `BACKUP_RECOVERY.md`. Read
+`FINAL_TEST_REPORT.md` and `OUTSTANDING_LIMITATIONS.md` before real-data or
+production use; production readiness has not been verified.
+
 ## Quality workflow
 
 Next.js build output is isolated in `.next-build/` so production builds do not

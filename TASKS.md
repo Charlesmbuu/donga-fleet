@@ -105,8 +105,10 @@
 
 ## Production Readiness and Deployment
 
+- [x] Add production deployment, founder, rider, stakeholder, financial, and backup/recovery guides
+- [x] Record verified checks and blockers in final test and limitations reports
 - [ ] Complete authentication, authorization, RLS, migrations, integrity, mobile, accessibility, performance, and error-handling review
 - [ ] Run unit, integration, and end-to-end workflows against a configured Supabase project
-- [ ] Document Vercel/Supabase deployment, founder, rider, stakeholder, financial, and backup/recovery procedures
-- [ ] Produce a final test report and outstanding limitations report
+- [ ] Configure production anti-abuse controls and complete an isolated backup/restore drill
+- [ ] Finalize the test report and limitations report with actual database, workflow, and recovery evidence
 - [ ] Mark production readiness only after security and live workflow checks pass

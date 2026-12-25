@@ -81,4 +81,5 @@ are authored; database verification remains pending.
 - Configure and verify a production anti-abuse layer before directing public traffic to customer intake.
 - Smoke-test founder and finance accounts through transaction submission, approval, remittance posting, reconciliation, reports, targets, and milestones.
 - Verify sign-in, fleet, rider, and daily-operation workflows against the same configured project.
-- Continue Mission 10; do not claim production readiness until its checks and hosted database verification pass.
+- Continue Mission 10's auth/RLS, usability, accessibility, performance, and deployment review; do not claim production readiness until its checks and hosted database verification pass.
+- Complete role-based end-to-end testing and an isolated backup/restore drill; update `FINAL_TEST_REPORT.md` with verified evidence.
