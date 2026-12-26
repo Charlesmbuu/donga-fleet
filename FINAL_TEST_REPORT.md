@@ -10,6 +10,8 @@ end-to-end workflow, production deployment, or backup restore is verified.
 
 - `npm.cmd run check` passed after Mission 09 changes: ESLint, TypeScript, and
   the optimized Next.js production build.
+- A retried Mission 10 lint, type-check, and build pass completed successfully
+  after a transient OneDrive cache-lock error on the first build attempt.
 - The build generated `/dashboard/sustainability` and
   `/dashboard/intelligence`.
 - `git diff --check` passed for Mission 09 changes before commit.
