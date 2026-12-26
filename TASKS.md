@@ -112,3 +112,13 @@
 - [ ] Configure production anti-abuse controls and complete an isolated backup/restore drill
 - [ ] Finalize the test report and limitations report with actual database, workflow, and recovery evidence
 - [ ] Mark production readiness only after security and live workflow checks pass
+
+## Database Recovery and Verification
+
+- [x] Inventory all repository migrations, dependencies, policies, functions, triggers, tests and seed data
+- [x] Confirm the linked project status and remote migration history without applying changes
+- [x] Document dedicated hosted development setup and production safety gates
+- [ ] Create or authorize a dedicated hosted development project
+- [ ] Compare and repair clean migration application in development
+- [ ] Run all pgTAP suites and role-based application workflows
+- [ ] Compare production schema/backup and obtain founder authorization before migration

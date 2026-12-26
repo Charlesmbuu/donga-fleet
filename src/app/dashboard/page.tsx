@@ -8,7 +8,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { DashboardChart } from "@/components/dashboard-chart";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -44,13 +43,12 @@ export default function DashboardPage() {
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <p className="text-muted-foreground text-sm">Monday, 16 December</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-            Good morning, Founder
+            Workspace overview
           </h1>
         </div>
         <Badge variant="outline" className="w-fit bg-white">
-          Foundation workspace
+          Live database verification pending
         </Badge>
       </div>
 
@@ -82,13 +80,17 @@ export default function DashboardPage() {
       <section className="grid gap-4 xl:grid-cols-[1.6fr_.8fr]">
         <Card className="border-border/80 rounded-2xl py-0 shadow-none">
           <CardHeader className="pt-5">
-            <CardTitle>Fleet utilization</CardTitle>
+            <CardTitle>Operational overview</CardTitle>
             <CardDescription>
-              Development-only sample chart. No production data is displayed.
+              Production metrics are not displayed until the database is
+              verified.
             </CardDescription>
           </CardHeader>
           <CardContent className="pb-5">
-            <DashboardChart />
+            <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">
+              Live fleet, utilization and financial records require a verified
+              Supabase project and authenticated development account.
+            </p>
           </CardContent>
         </Card>
         <Card className="border-border/80 rounded-2xl py-0 shadow-none">
@@ -99,9 +101,9 @@ export default function DashboardPage() {
           <CardContent className="space-y-4 pb-6">
             {[
               ["Application foundation", "Complete"],
-              ["Supabase project", "Pending configuration"],
-              ["Authentication", "Not yet configured"],
-              ["Live fleet data", "Not yet connected"],
+              ["Development database", "Pending setup"],
+              ["Authentication workflows", "Pending verification"],
+              ["Live fleet data", "Pending database verification"],
             ].map(([label, status]) => (
               <div
                 key={label}

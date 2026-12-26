@@ -75,6 +75,8 @@ are authored; database verification remains pending.
 
 ## Next
 
+- Mission 11 database recovery: compare the linked production project read-only
+  and establish a dedicated hosted development project before migration work.
 - Start or configure a local/development Supabase project and run the complete migration/pgTAP suite.
 - Restore access to the Docker Desktop Linux engine or configure a reachable development Supabase project; local database tests currently fail because the Docker engine pipe and `127.0.0.1:54322` are unavailable.
 - Resolve migration or RLS failures from Missions 06–08, then test founder, stakeholder, public intake, growth-management, and intelligence workflows with development accounts.

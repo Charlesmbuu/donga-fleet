@@ -10,6 +10,12 @@
 - Backup policy and an isolated restore drill are not verified.
 - Public intake requires approved anti-abuse protections and privacy notices
   before broad promotion.
+- The linked DongaFleet project reports zero recorded repository migration
+  versions, so existing hosted schema state is uncertain and may contain manual
+  SQL changes.
+- No dedicated hosted development project has been verified or authorized.
+- No clean migration run, hosted schema comparison or backup/restore evidence
+  exists.
 
 ## Product and operational gaps
 

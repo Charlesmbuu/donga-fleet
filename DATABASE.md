@@ -357,3 +357,94 @@ Tests must verify:
 - daily opening, activity, closing, and manager review
 - configured remittance calculations and discrepancy detection
 - duplicate prevention and approved-report immutability
+
+## Mission 11 migration recovery audit
+
+### Evidence recorded
+
+The repository has ten ordered Supabase migration files:
+
+| Migration                                           | Purpose                                                                                                                        | Primary dependencies                |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| `202612160001_database_foundation.sql`              | Core organization, profile, role, stakeholder, motorcycle, rider, transaction, audit, notification, target and document tables | `pgcrypto`, `auth.users`            |
+| `202612160002_security_policies.sql`                | RLS and organization/permission helper functions                                                                               | Foundation tables                   |
+| `202612160003_functions_triggers_storage.sql`       | Audit/immutability triggers, membership and founder approval functions, private Storage                                        | Foundation and RLS                  |
+| `202612210001_fleet_rider_management.sql`           | Fleet, compliance, odometer, assignment and rider workflow schema/functions                                                    | Foundation; security helpers        |
+| `202612220001_daily_operations_engine.sql`          | Rider payment arrangements, daily reports, closing, review, statements and alerts                                              | Fleet/rider migration               |
+| `202612230001_financial_management_engine.sql`      | Accounts, journals, reconciliations, reports and transaction RPCs                                                              | Daily operations plus foundation    |
+| `202612240001_stakeholder_governance_portal.sql`    | Stakeholder agreements, ownership governance and portal views                                                                  | Foundation/fleet/finance migrations |
+| `202612240002_customer_growth_platform.sql`         | Public profiles, services, customer intake and recruitment                                                                     | Foundation; permission helpers      |
+| `202612250001_automation_business_intelligence.sql` | Motorcyle profitability and live operational/financial alerts                                                                  | Finance and operations migrations   |
+| `202612260001_sustainable_mobility.sql`             | Powertrain, energy use, factors, downtime and initiatives                                                                      | Fleet migration                     |
+
+Read-only CLI inspection on 2026-12-26 found that the linked project
+`DongaFleet` is `ACTIVE_HEALTHY`, but its remote migration history reports zero
+of the ten local migration versions. This means the hosted database cannot be
+assumed to match the repository or to have been migrated through the Supabase
+migration history. SQL may have been applied manually; a schema pull or dump
+must be compared before any hosted change is made.
+
+The local Supabase stack remains unavailable:
+
+- Docker Desktop Linux-engine named pipe is unavailable.
+- PostgreSQL at `127.0.0.1:54322` refuses connections.
+- `npx supabase db test` and `npx supabase migration list` cannot inspect or run
+  against the local stack until Docker is restored.
+
+No SQL was applied to the linked hosted project during this audit.
+
+### Static migration risks
+
+- Foundation tables use `create table if not exists`. This can hide a partial
+  manual deployment: later migrations may reference missing/changed columns
+  even if table creation appears successful.
+- Fleet and later migrations add policies and constraints rather than using
+  migration guards for every object. Clean migration order is required.
+- Fleet migration alters motorcycle/rider status fields and ownership state.
+  The database must be checked for existing status values and archived-state
+  constraints before rerunning anything.
+- Daily operations migration independently creates `set_updated_at`; this is
+  intentional and avoids a missing helper if earlier execution is incomplete,
+  but it should be applied only on a clean or explicitly audited database.
+- Financial migration drops and recreates transaction policies, drops and
+  replaces the transaction type constraint, and adds unique/foreign-key
+  constraints. It must not be replayed against a database containing conflicting
+  data or manually extended schema.
+- Stakeholder migration replaces existing stakeholder, agreement, ownership,
+  transaction and journal-select policies. Existing manually created policies
+  with the same names must be inventoried first.
+- Growth public functions intentionally grant `anon` execution. Public
+  submissions require rate limiting/CAPTCHA and privacy controls outside SQL
+  before promotion.
+- Storage migrations update the private bucket configuration and replace
+  document/evidence delete policies. They must not be run against a production
+  bucket until object paths and existing policies are compared.
+- Sustainability migration adds a security-definer odometer trigger and
+  emissions factors. It has no seeded factors and must not be treated as a
+  carbon-neutral or life-cycle assessment.
+
+### Dedicated hosted development project
+
+Do not reuse the linked production project for verification. Create a separate
+Supabase project, confirm it is named for development/staging, and authorize it
+before any CLI link or migration command. The project must contain no real
+business records.
+
+Required application variables:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+Optional server-only variables, never in browser code or source control:
+
+- `SUPABASE_SERVICE_ROLE_KEY`
+
+Do not paste or log any key value. After project creation, set the two public
+variables in a local `.env.local`, link the CLI only to the development project,
+apply migrations to that project, and run pgTAP tests. A dedicated development
+project is not currently configured or verified by this repository.
+
+The remote migration audit does not authorize production migration. The
+development database must first pass all pgTAP suites and role workflows.
+Production recovery requires a backup, schema comparison, a reviewed corrective
+migration plan, and explicit founder authorization.

@@ -35,7 +35,8 @@ select r.id, p.id
 from public.roles r
 cross join public.permissions p
 where r.organization_id = '11111111-1111-4111-8111-111111111111'
-  and r.key = 'founder';
+  and r.key = 'founder'
+on conflict do nothing;
 
 insert into public.role_permissions (role_id, permission_id)
 select r.id, p.id

@@ -51,3 +51,21 @@ end-to-end workflow, production deployment, or backup restore is verified.
 
 Passing lint, type-check, or build does not verify database policy or business
 workflow correctness.
+
+## Mission 11 database recovery evidence
+
+Read-only Supabase CLI inspection on 2026-12-26 found:
+
+- The repository is linked to the hosted DongaFleet project
+  `qeoyoeiejmkevomdqjjf`; its status is `ACTIVE_HEALTHY`.
+- The CLI remote migration history reports no recorded migrations for the ten
+  repository migration versions. This does not prove that SQL was never manually
+  applied; it proves migration history and current repository migrations are
+  not verified as synchronized.
+- No production database modification was attempted.
+- Local Docker and PostgreSQL remain unavailable.
+- No dedicated hosted development project was verified or authorized for
+  migration testing.
+- Static application review found `/dashboard/settings` is placeholder content;
+  `/dashboard` contains development-only sample utilization data and explicit
+  placeholder live metrics.
