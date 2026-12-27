@@ -45,8 +45,8 @@ production use; production readiness has not been verified.
 
 ## Quality workflow
 
-Next.js build output is isolated in `.next-build/` so production builds do not
-conflict with OneDrive's synchronized `.next/` directory.
+Next.js uses the standard `.next` build output directory for local and Vercel
+production builds.
 
 ```powershell
 npm run lint
