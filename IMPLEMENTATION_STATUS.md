@@ -372,6 +372,9 @@ Status: Phase 1 audit complete; development database and migration verification 
 - Read-only remote migration listing returned zero recorded remote migrations
   for all ten local versions. No migration application or production SQL was
   executed.
+- The founder later reported that all ten versions now match production
+  history. That update was not independently rechecked in this session; no live
+  schema/function comparison has been performed.
 - Docker and local PostgreSQL remain unavailable.
 - Seed data is development-only and creates no Auth identities, memberships,
   financial records or stakeholder records.
@@ -402,5 +405,68 @@ Status: Phase 1 audit complete; development database and migration verification 
 - Execute founder, finance, fleet/rider, rider and stakeholder account
   workflows against development.
 - Update application-only/mock states that remain in the dashboard/settings.
+
+## Mission 12 — Founder bootstrap and connected mobility MVP
+
+Status: Implemented locally; migration, pgTAP, and real-account workflow
+verification pending
+
+### Implemented
+
+- Added a private one-time founder authorization tied to a specific Supabase
+  Auth UUID, with a transactional, locked bootstrap RPC. The UI offers the
+  bootstrap action only to signed-in users lacking an organization; the
+  database verifies the preauthorization and prevents first-caller claiming.
+- Replaced the prior SQL membership-insert instructions with the owner-set
+  authorization procedure and a development-only verification workflow.
+- Added public booking requests for explicitly published motorcycle transport
+  and delivery services, including pickup/destination, reference, secure
+  customer-held access code, status lookup, eligible cancellation, and
+  completion feedback.
+- The raw booking access code is generated in the browser with Web Crypto;
+  PostgreSQL stores only a SHA-256 digest. The public lookup returns no
+  customer name, email, or phone.
+- Added manager dispatch to active rider profiles linked to active organization
+  members and active motorcycle assignments. A database uniqueness guard
+  prevents simultaneous active jobs for the same rider or motorcycle.
+- Added a rider job board whose RPC exposes jobs assigned to the signed-in
+  rider only, with database-validated accept, start, and complete transitions.
+- Added a single pending financial transaction link per completed booking,
+  available only after an authorized operator enters a confirmed amount and
+  actual cash/M-Pesa/bank receipt. Founder approval is still required for
+  posting; duplicate requests cannot create a second linked transaction.
+- Corrected the `write_audit_log()` PL/pgSQL `END IF` syntax in the migration
+  source and redefines the function in the new migration.
+- Authored `supabase/tests/mobility_booking.test.sql` covering bootstrap
+  authorization/idempotence, public access-code isolation, rider dispatch and
+  lifecycle isolation, and duplicate pending-revenue prevention.
+
+### Pending verification and product gaps
+
+- Apply the new migration only to an authorized clean development database;
+  execute the full migration history and all pgTAP suites. No database or
+  production SQL was run for Mission 12.
+- Run founder, manager, rider, public-customer, feedback, and finance approval
+  workflows with development Auth accounts. The added pgTAP cases are authored
+  but have not been executed.
+- A trusted project owner must verify the exact Auth UUID, intended project,
+  existing `dongafleet` organization, backup, and business authorization before
+  setting the private bootstrap authorization. No founder has been bootstrapped
+  by this code in a database yet.
+- Pricing and fare estimates, customer sign-in/OTP and account-wide history,
+  maps/geocoding/GPS, payment-provider processing, rider compensation per job,
+  notifications, and public anti-abuse controls are not implemented.
+- Customer lookup relies on the private high-entropy access code; losing it
+  prevents status recovery. Do not broadly promote public intake until
+  rate-limiting/CAPTCHA and privacy notices are configured.
+- The corrected historical migration source may differ from a hosted database
+  that already recorded that migration version. Compare the deployed function
+  definition before any production change; do not replay or rewrite production
+  history based only on migration version records.
+- Latest local checks: ESLint passed; `npx next typegen` and TypeScript passed;
+  Prettier and `git diff --check` passed. Production build cleanup is blocked
+  by an EPERM unlink on the OneDrive-managed `.next/server/app/book` directory.
+- `npm.cmd run db:test` could not connect to local PostgreSQL at
+  `127.0.0.1:54322`; the pgTAP suite was not executed.
 - Obtain a backup, schema comparison and explicit founder authorization before
   any production migration.

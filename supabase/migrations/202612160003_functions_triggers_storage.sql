@@ -57,7 +57,7 @@ begin
 
   if tg_op = 'DELETE' then
     return old;
-  end;
+  end if;
   return new;
 end;
 $$;

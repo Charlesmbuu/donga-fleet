@@ -47,12 +47,12 @@ export default function Home() {
           </Link>
         </nav>
         <Link
-          href="/dashboard"
+          href="/book"
           className={cn(
             "bg-primary text-primary-foreground inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium",
           )}
         >
-          Open dashboard <ArrowRight className="size-3.5" />
+          Request a service <ArrowRight className="size-3.5" />
         </Link>
       </header>
 
@@ -69,17 +69,18 @@ export default function Home() {
             <span className="text-primary block">Shared prosperity.</span>
           </h1>
           <p className="text-muted-foreground mt-7 max-w-xl text-lg leading-8">
-            DongaFleet brings fleet operations, owner returns, and sustainable
-            growth into one clear operating view.
+            Your Convenience, Our Priority. Request a currently listed
+            motorcycle transport or delivery service, with fleet operations and
+            business records connected behind the scenes.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/dashboard"
+              href="/book"
               className={cn(
                 "bg-primary text-primary-foreground inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-6 text-sm font-medium",
               )}
             >
-              Explore the platform <ArrowRight className="size-4" />
+              Request a service <ArrowRight className="size-4" />
             </Link>
             <a
               href="#platform"
@@ -87,7 +88,7 @@ export default function Home() {
                 "border-border bg-background inline-flex h-9 items-center justify-center rounded-full border px-6 text-sm font-medium",
               )}
             >
-              View the approach
+              Discover DongaFleet
             </a>
           </div>
         </div>

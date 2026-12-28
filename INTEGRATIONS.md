@@ -45,6 +45,15 @@ service listing; service requests cannot be submitted for unpublished
 services. Public submissions are validated by PostgreSQL functions and cannot
 read customer or application records.
 
+The `/book` flow currently requests only published motorcycle transport or
+delivery services. Status access uses a random customer-held access code;
+customers must save the code because there is no account recovery or OTP flow.
+Dispatch and rider status changes use database-enforced role and assignment
+checks. A completed booking is not automatically priced or charged. An
+authorized operator may link one manually confirmed cash, M-Pesa, or bank
+receipt as a pending transaction; there is no provider payment confirmation or
+automatic posting.
+
 These public database functions do not yet include CAPTCHA, IP-based rate
 limiting, automated email delivery, or document upload. Before broad public
 promotion, configure an approved anti-abuse layer (such as a rate-limiting

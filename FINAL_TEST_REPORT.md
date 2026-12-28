@@ -52,6 +52,34 @@ end-to-end workflow, production deployment, or backup restore is verified.
 Passing lint, type-check, or build does not verify database policy or business
 workflow correctness.
 
+## Mission 12 local implementation
+
+- Added owner-preauthorized founder bootstrap, customer mobility requests and
+  private status access, manager-to-rider dispatch, rider job transitions,
+  completion feedback, and a single pending transaction link for confirmed
+  receipts.
+- Corrected the audit-trigger PL/pgSQL syntax in the migration source. The
+  migration now replaces the trigger function as well. A host that already
+  recorded the original migration requires a schema/function comparison; this
+  task did not make a hosted change.
+- Added `supabase/tests/mobility_booking.test.sql`; it is authored, not run.
+- No production SQL, migration, or booking data was executed or changed.
+- A founder reported that the ten original migration versions now match
+  production history; this was not independently verified here. The eleventh
+  Mission 12 migration remains unapplied and requires an authorized development
+  project.
+- Customer pricing, account recovery/history, online payment, maps/GPS,
+  notifications, and public anti-abuse controls remain limitations.
+- Latest local verification: ESLint passed; `npx next typegen`, TypeScript,
+  Prettier, and `git diff --check` passed. Production build cleanup failed
+  before compilation with `EPERM` while unlinking the OneDrive-managed
+  `.next/server/app/book` directory. A prior build was not treated as
+  verification of the final code.
+- `npm.cmd run db:test` failed with `ECONNREFUSED` at local
+  `127.0.0.1:54322`. The new pgTAP suite and existing database suites were not
+  executed.
+- No production database operation, deployment, commit, or push was performed.
+
 ## Mission 11 database recovery evidence
 
 Read-only Supabase CLI inspection on 2026-12-26 found:

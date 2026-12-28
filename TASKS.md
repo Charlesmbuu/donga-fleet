@@ -122,3 +122,17 @@
 - [ ] Compare and repair clean migration application in development
 - [ ] Run all pgTAP suites and role-based application workflows
 - [ ] Compare production schema/backup and obtain founder authorization before migration
+
+## Founder Bootstrap and Mobility MVP
+
+- [x] Add owner-preauthorized, exact-Auth-UUID one-time founder initialization with transactional idempotence
+- [x] Replace unauthenticated first-caller claim/direct membership SQL with a signed-in bootstrap RPC and owner setup guidance
+- [x] Add public published-service booking, pickup/destination, reference, secure access-code lookup, and cancellation
+- [x] Add rider-only assigned-job read and accept/start/complete transitions
+- [x] Add manager dispatch restricted to active rider accounts and active motorcycle assignments
+- [x] Prevent concurrent active bookings for a rider or motorcycle
+- [x] Add completion feedback and unique booking-to-pending-revenue linkage
+- [x] Add pgTAP workflow assertions for bootstrap, customer access isolation, rider workflow, and duplicate transaction prevention
+- [ ] Apply Mission 12 migration to a verified development database and run all pgTAP suites
+- [ ] Verify founder, manager, rider, public-customer, feedback, and founder-approval workflows against development Auth accounts
+- [ ] Configure production pricing/rates, customer account recovery/history, integration credentials, privacy notices, and public anti-abuse controls before broad customer launch

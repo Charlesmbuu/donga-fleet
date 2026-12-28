@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type {
   WorkspaceAccess,
   WorkspaceState,
@@ -20,6 +20,8 @@ export function WorkspaceGate({
   children: (access: WorkspaceAccess) => ReactNode;
 }) {
   const router = useRouter();
+  const [bootstrapLoading, setBootstrapLoading] = useState(false);
+  const [bootstrapError, setBootstrapError] = useState<string | null>(null);
   const organization = state.organizations.find(
     (item) => item.id === state.organizationId,
   );
@@ -72,7 +74,46 @@ export function WorkspaceGate({
     return (
       <WorkspaceNotice
         title="No active organization membership"
-        body="Create your founder identity and complete the one-time organization bootstrap in Supabase before using fleet and rider management."
+        body="If the project owner has authorized this signed-in account for the one-time DongaFleet setup, initialize the organization here. Otherwise, ask the project owner to authorize the correct Supabase Auth user first."
+        action={
+          <div className="space-y-3">
+            <Button
+              disabled={bootstrapLoading}
+              onClick={async () => {
+                if (!state.client) return;
+                setBootstrapLoading(true);
+                setBootstrapError(null);
+                try {
+                  const { error } = await state.client.rpc(
+                    "bootstrap_dongafleet_organization",
+                  );
+                  if (error) {
+                    setBootstrapError(error.message);
+                    return;
+                  }
+                  state.refresh();
+                } catch (error) {
+                  setBootstrapError(
+                    error instanceof Error
+                      ? error.message
+                      : "Could not initialize the organization.",
+                  );
+                } finally {
+                  setBootstrapLoading(false);
+                }
+              }}
+            >
+              {bootstrapLoading
+                ? "Initializing…"
+                : "Initialize DongaFleet workspace"}
+            </Button>
+            {bootstrapError && (
+              <p className="text-destructive text-sm" role="alert">
+                {bootstrapError}
+              </p>
+            )}
+          </div>
+        }
       />
     );
   }

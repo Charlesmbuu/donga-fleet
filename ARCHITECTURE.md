@@ -7,6 +7,9 @@
 - `src/app/dashboard/*` contains founder workspace routes.
 - `src/app/login/page.tsx` contains sign-in for existing Supabase Auth users.
 - `src/app/stakeholder/page.tsx` contains the identity-linked stakeholder portal.
+- `src/app/book/page.tsx` serves public booking, private access-code status lookup,
+  eligible cancellation, and completed-service feedback.
+- `src/app/rider/page.tsx` serves the authenticated rider's assigned-job workflow.
 - `src/app/dashboard/growth/page.tsx` manages public services, customers,
   service requests, partnership enquiries, and recruitment applications.
 - `src/app/dashboard/fleet/page.tsx` and `src/app/dashboard/riders/page.tsx` expose live operations.
@@ -27,6 +30,12 @@
   transaction statements.
 - `src/components/growth/*` implements public intake and the internal customer
   and growth workflows.
+- `src/components/growth/public-mobility-portal.tsx` implements public listed
+  mobility bookings without publishing customer contact information.
+- `src/components/growth/mobility-dispatch-workspace.tsx` dispatches requests to
+  eligible riders and records only confirmed receipts as pending revenue.
+- `src/components/riders/rider-mobility-workspace.tsx` reads and updates only
+  jobs assigned to the current rider account through narrow RPCs.
 - `src/components/intelligence/*` implements deterministic management
   questions, alert summaries, financial target comparisons, and explicit
   scenario calculators.
@@ -40,6 +49,9 @@
 
 - `src/lib/supabase/client.ts` provides a guarded browser client and returns `null` when environment variables are absent.
 - `src/lib/supabase/use-workspace.ts` resolves the signed-in user's active organization and permission catalog.
+- `WorkspaceGate` exposes the first-founder action only after login; the
+  `bootstrap_dongafleet_organization` RPC still requires a private,
+  project-owner-authorized Auth UUID.
 - `src/lib/fleet/types.ts` contains the operational record types and strict database response helpers.
 - `src/lib/validations/founder.ts` contains initial Zod founder profile validation.
 - `src/lib/validations/fleet.ts` validates fleet, rider, attendance, and incident form input.
@@ -129,6 +141,30 @@
   - See `INTEGRATIONS.md` for credential, approval, and deployment prerequisites.
     Public intake still needs a production anti-abuse layer before broad
     promotion.
+
+## Mobility booking and dispatch
+
+- Migration `202612280001_founder_bootstrap_and_mobility_bookings.sql` extends
+  existing service requests rather than introducing a second booking source of
+  truth. It stores a public reference, pickup/destination, assigned rider,
+  motorcycle, completion time, and one optional linked financial transaction.
+- Public callers may request only a published active motorcycle transport or
+  delivery service. A random 256-bit access code is generated client-side; only
+  its SHA-256 digest is stored in the private schema. The reference alone grants
+  no access.
+- Dispatch and rider actions are narrow security-definer RPCs. The database
+  validates active organization membership, rider-account linking, active
+  motorcycle assignment, caller identity, status transitions, and one active
+  job per rider/motorcycle. RLS exposes assigned service requests to the linked
+  rider; the RPC returns only the fields needed to perform the job.
+- Completed booking revenue is submitted as pending only after an authorized
+  operator confirms the amount and actual payment method. A unique source
+  constraint permits at most one linked transaction; a founder must approve
+  and post it before financial reports recognize it.
+- Service pricing, customer account/OTP history, online payment, live maps,
+  notifications, per-job rider compensation, and public anti-abuse are not
+  implemented. Database and role workflows remain unverified until run against
+  an authorized development project.
 
 ## Automation and business intelligence
 

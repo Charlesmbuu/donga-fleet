@@ -111,3 +111,20 @@ applicable factor, its estimated emissions remain unavailable rather than
 partially calculated. Environmental estimates never create ledger entries or
 support a carbon-neutral claim. Route efficiency requires route data and is not
 inferred from distance alone.
+
+## Founder bootstrap and mobility booking
+
+The first founder is never inferred from caller order, email match, or the first
+authenticated request. A trusted Supabase project owner must preauthorize the
+exact existing Auth UUID in a non-API-exposed private table. The authenticated
+RPC locks and consumes that authorization while creating the organization,
+founder role/permissions, and membership transactionally. A consumed
+authorization cannot be reset through the app.
+
+Public booking is limited to explicitly published motorcycle transport and
+delivery services. Customer status access uses a high-entropy bearer code whose
+digest alone is stored; the booking reference is not sufficient. There is no
+automatic fare, customer OTP/history account, payment-provider confirmation, or
+live location. Completed-service revenue requires an operator-confirmed amount
+and actual payment method, remains pending, is linked at most once, and still
+requires founder approval before posting.

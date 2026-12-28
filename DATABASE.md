@@ -181,118 +181,85 @@ production financial records.
 5. Review the migrations under `supabase/migrations/`.
 6. Push migrations through the Supabase CLI or dashboard SQL editor.
 7. Create the founder identity with Supabase Auth.
-8. Bootstrap the first founder using the one-time SQL Editor procedure below. The founder-only RPC is for adding later members; it cannot add the first founder because no founder membership exists yet.
+8. Have the project owner authorize the exact existing Auth user UUID in the private bootstrap authorization table below. The founder signs in and completes the one-time bootstrap in the application.
 9. Never add `SUPABASE_SERVICE_ROLE_KEY` to browser code or source control.
 10. Revoke and rotate any service-role key that has been exposed outside a secret manager.
 
-### Bootstrap the first founder
+### Secure one-time founder bootstrap
 
-The first membership is a one-time bootstrap operation. Run this only in the Supabase Dashboard **SQL Editor** as the project owner after the migrations are applied and the founder has been created in **Authentication → Users**. This direct membership insert is not for normal app use; subsequent member changes must use the founder-only RPC.
+Migration `202612280001_founder_bootstrap_and_mobility_bookings.sql` adds a
+private, owner-populated authorization row and the authenticated
+`bootstrap_dongafleet_organization()` RPC. A signed-in user can initialize the
+workspace only when their exact Auth UUID matches that row. The RPC locks and
+consumes the authorization, creates or reuses the fixed `dongafleet`
+organization, grants the existing permission catalog to its founder role, and
+creates the active founder membership in one transaction. Repeating the call
+works only for that already-established founder. A first caller cannot claim
+ownership, and the consumed authorization cannot restore a removed membership.
 
-For a safe sign-in smoke test, use a dedicated development Supabase project,
-not the project that holds live business records:
+Do not run this procedure on production without a verified backup, a schema and
+organization review, and explicit founder authorization. The current task has
+not executed it against any database. First test on a dedicated development
+project:
 
-1. In that project's **Authentication → Users**, choose **Add user** and create
-   the founder email and password. Confirm the email if the dashboard offers
-   that option. The email in the bootstrap SQL below must match this Auth
-   account.
-2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
-   `.env.local` to the URL and publishable/anon key from that same project.
-   Never use the service-role key in the browser or paste keys into chat.
-3. Run the bootstrap SQL below in that project's SQL Editor. Its verification
-   query should return exactly one row with role `Founder` and status `active`.
-4. Start the app with `npm run dev`, open `http://localhost:3000/login`, and
-   sign in with the Auth email and password created in step 1. Restart the dev
-   server after changing `.env.local`.
-
-The sign-in page authenticates existing Auth users; it does not create users.
-The current app also has no member-administration screen yet. To test multiple
-real accounts, create each Auth user in the development project's dashboard
-first. Assigning organization roles directly in SQL is suitable only for a
-throwaway development project and does not test the founder-only
-`invite_or_add_member` RPC. That end-to-end member workflow needs a UI or a
-session-authenticated RPC call.
-
-Replace the example email, organization name, and slug. Use a unique lowercase slug. The block creates or reuses the organization, ensures a founder role and permission catalog exist, and attaches the existing Auth user as its founder. It intentionally fails if the Auth user is missing.
+1. Apply reviewed migrations only to the verified development project. Confirm
+   the intended DongaFleet organization does not contain unrelated data.
+2. Create or identify the founder Auth account in that project's
+   **Authentication → Users**. Verify the account through a trusted channel and
+   copy its UUID from the dashboard; do not authorize an email match alone.
+3. As the project owner in that same project's SQL Editor, insert the
+   preauthorization below using the verified Auth UUID. This SQL does not
+   create membership or founder privileges.
+4. Configure `.env.local` with that development project's public URL and
+   publishable/anon key. Never put a service-role key in browser code or paste
+   any key into chat.
+5. Sign in at `/login` with the authorized account, then use **Initialize
+   DongaFleet workspace** on the no-membership screen. The RPC is the only
+   operation that creates the founder membership.
+6. Confirm the membership and role in the dashboard or with the owner-only
+   verification query below. Refresh and sign in again to check persistence.
 
 ```sql
-begin;
-
-do $bootstrap$
-declare
-  v_founder_email text := lower('founder@yourdomain.com');
-  v_organization_name text := 'DongaFleet';
-  v_organization_slug text := 'dongafleet';
-  v_user_id uuid;
-  v_organization_id uuid;
-  v_founder_role_id uuid;
-begin
-  select id into strict v_user_id
-  from auth.users
-  where lower(email) = v_founder_email;
-
-  select id into v_organization_id
-  from public.organizations
-  where slug = v_organization_slug;
-
-  if v_organization_id is null then
-    insert into public.organizations (name, slug)
-    values (v_organization_name, v_organization_slug)
-    returning id into v_organization_id;
-  end if;
-
-  insert into public.permissions (key, description) values
-    ('manage_members','Invite, remove, and assign organization members'),
-    ('manage_stakeholders','Create and update stakeholder records'),
-    ('manage_fleet','Create and update motorcycle records'),
-    ('manage_riders','Create and update riders and assignments'),
-    ('create_transactions','Create draft or pending financial transactions'),
-    ('modify_transactions','Modify non-final financial transactions'),
-    ('approve_transactions','Approve financial transactions'),
-    ('view_audit','View organization audit history'),
-    ('manage_documents','Upload and update organization documents'),
-    ('manage_targets','Create and update financial targets')
-  on conflict (key) do nothing;
-
-  insert into public.roles (organization_id, key, name, is_founder)
-  values (v_organization_id, 'founder', 'Founder', true)
-  on conflict (organization_id, key)
-  do update set name = excluded.name, is_founder = true
-  returning id into v_founder_role_id;
-
-  insert into public.role_permissions (role_id, permission_id)
-  select v_founder_role_id, id
-  from public.permissions
-  on conflict do nothing;
-
-  insert into public.organization_memberships
-    (organization_id, user_id, role_id, status)
-  values
-    (v_organization_id, v_user_id, v_founder_role_id, 'active')
-  on conflict (organization_id, user_id)
-  do update set role_id = excluded.role_id, status = 'active', updated_at = now();
-end;
-$bootstrap$;
-
-commit;
+insert into private.organization_bootstrap_authorization (
+  singleton, authorized_user_id
+)
+values (
+  true, 'REPLACE-WITH-VERIFIED-AUTH-USER-UUID'::uuid
+)
+on conflict (singleton) do update
+set authorized_user_id = excluded.authorized_user_id
+where private.organization_bootstrap_authorization.initialized_at is null
+returning authorized_user_id, initialized_at;
 ```
 
-After it succeeds, verify the membership using the founder's Auth user UUID:
+The statement must return exactly one row with the verified UUID and a null
+`initialized_at`. If it returns no row, stop: the authorization was already
+consumed. Do not delete the row, reset it, or change the authorized UUID after
+initialization.
+
+Owner-only verification, using the same verified UUID:
 
 ```sql
 select
-  o.name as organization,
-  u.email,
-  r.name as role,
-  m.status
-from public.organization_memberships m
-join public.organizations o on o.id = m.organization_id
-join public.roles r on r.id = m.role_id
-join auth.users u on u.id = m.user_id
-where lower(u.email) = lower('founder@yourdomain.com');
+  organization.name as organization,
+  membership.user_id,
+  role.name as role,
+  membership.status,
+  authorization.initialized_at
+from private.organization_bootstrap_authorization authorization
+join public.organization_memberships membership
+  on membership.organization_id = authorization.organization_id
+  and membership.user_id = authorization.authorized_user_id
+join public.organizations organization
+  on organization.id = membership.organization_id
+join public.roles role on role.id = membership.role_id
+where authorization.singleton
+  and authorization.authorized_user_id = 'VERIFIED-AUTH-USER-UUID'::uuid;
 ```
 
-For normal member administration after this bootstrap, call the RPC from the application using the signed-in founder's Supabase session. The SQL Editor does not carry that user's `auth.uid()` and is not the normal path:
+Normal later member administration continues to use the founder-only RPC from
+the signed-in founder's Supabase session; the SQL Editor does not carry that
+user's `auth.uid()`:
 
 ```ts
 const { data, error } = await supabase.rpc("invite_or_add_member", {
@@ -358,31 +325,32 @@ Tests must verify:
 - configured remittance calculations and discrepancy detection
 - duplicate prevention and approved-report immutability
 
-## Mission 11 migration recovery audit
+## Mission 11/12 migration recovery and mobility
 
 ### Evidence recorded
 
-The repository has ten ordered Supabase migration files:
+The first ten migrations cover the original foundation through sustainability.
+Mission 12 adds `202612280001_founder_bootstrap_and_mobility_bookings.sql`:
 
-| Migration                                           | Purpose                                                                                                                        | Primary dependencies                |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
-| `202612160001_database_foundation.sql`              | Core organization, profile, role, stakeholder, motorcycle, rider, transaction, audit, notification, target and document tables | `pgcrypto`, `auth.users`            |
-| `202612160002_security_policies.sql`                | RLS and organization/permission helper functions                                                                               | Foundation tables                   |
-| `202612160003_functions_triggers_storage.sql`       | Audit/immutability triggers, membership and founder approval functions, private Storage                                        | Foundation and RLS                  |
-| `202612210001_fleet_rider_management.sql`           | Fleet, compliance, odometer, assignment and rider workflow schema/functions                                                    | Foundation; security helpers        |
-| `202612220001_daily_operations_engine.sql`          | Rider payment arrangements, daily reports, closing, review, statements and alerts                                              | Fleet/rider migration               |
-| `202612230001_financial_management_engine.sql`      | Accounts, journals, reconciliations, reports and transaction RPCs                                                              | Daily operations plus foundation    |
-| `202612240001_stakeholder_governance_portal.sql`    | Stakeholder agreements, ownership governance and portal views                                                                  | Foundation/fleet/finance migrations |
-| `202612240002_customer_growth_platform.sql`         | Public profiles, services, customer intake and recruitment                                                                     | Foundation; permission helpers      |
-| `202612250001_automation_business_intelligence.sql` | Motorcyle profitability and live operational/financial alerts                                                                  | Finance and operations migrations   |
-| `202612260001_sustainable_mobility.sql`             | Powertrain, energy use, factors, downtime and initiatives                                                                      | Fleet migration                     |
+| Migration                                                  | Purpose                                                                                                                        | Primary dependencies                       |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| `202612160001_database_foundation.sql`                     | Core organization, profile, role, stakeholder, motorcycle, rider, transaction, audit, notification, target and document tables | `pgcrypto`, `auth.users`                   |
+| `202612160002_security_policies.sql`                       | RLS and organization/permission helper functions                                                                               | Foundation tables                          |
+| `202612160003_functions_triggers_storage.sql`              | Audit/immutability triggers, membership and founder approval functions, private Storage                                        | Foundation and RLS                         |
+| `202612210001_fleet_rider_management.sql`                  | Fleet, compliance, odometer, assignment and rider workflow schema/functions                                                    | Foundation; security helpers               |
+| `202612220001_daily_operations_engine.sql`                 | Rider payment arrangements, daily reports, closing, review, statements and alerts                                              | Fleet/rider migration                      |
+| `202612230001_financial_management_engine.sql`             | Accounts, journals, reconciliations, reports and transaction RPCs                                                              | Daily operations plus foundation           |
+| `202612240001_stakeholder_governance_portal.sql`           | Stakeholder agreements, ownership governance and portal views                                                                  | Foundation/fleet/finance migrations        |
+| `202612240002_customer_growth_platform.sql`                | Public profiles, services, customer intake and recruitment                                                                     | Foundation; permission helpers             |
+| `202612250001_automation_business_intelligence.sql`        | Motorcyle profitability and live operational/financial alerts                                                                  | Finance and operations migrations          |
+| `202612260001_sustainable_mobility.sql`                    | Powertrain, energy use, factors, downtime and initiatives                                                                      | Fleet migration                            |
+| `202612280001_founder_bootstrap_and_mobility_bookings.sql` | Owner-authorized founder bootstrap; private booking access; customer, dispatch, rider, feedback, and pending-revenue lifecycle | Existing growth, fleet, and finance schema |
 
-Read-only CLI inspection on 2026-12-26 found that the linked project
-`DongaFleet` is `ACTIVE_HEALTHY`, but its remote migration history reports zero
-of the ten local migration versions. This means the hosted database cannot be
-assumed to match the repository or to have been migrated through the Supabase
-migration history. SQL may have been applied manually; a schema pull or dump
-must be compared before any hosted change is made.
+The read-only CLI audit on 2026-12-26 reported zero of the original ten
+migration versions in the linked project's history. The founder later reported
+that all ten now match production history; this repository has not independently
+verified that update or compared the live schema. Never apply the new Mission
+12 migration to production as part of this task.
 
 The local Supabase stack remains unavailable:
 
@@ -422,6 +390,17 @@ No SQL was applied to the linked hosted project during this audit.
 - Sustainability migration adds a security-definer odometer trigger and
   emissions factors. It has no seeded factors and must not be treated as a
   carbon-neutral or life-cycle assessment.
+- The original audit trigger contained an invalid `END` instead of `END IF`.
+  The migration source is corrected for clean development replay and the new
+  migration replaces the trigger function. Production schema/function state
+  remains unverified; compare it before any production change.
+- Mobility bookings use a high-entropy customer-held access code. Only its
+  SHA-256 digest is stored; reference alone is not authorization. Pricing,
+  customer account recovery/history, online payment, and abuse controls remain
+  outside the implemented workflow.
+- Completed booking revenue is a single linked **pending** transaction only
+  after an authorized operator enters a confirmed amount and actual payment
+  channel. It is not posted until founder approval.
 
 ### Dedicated hosted development project
 

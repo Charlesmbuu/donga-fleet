@@ -46,6 +46,7 @@ type ServiceRequest = {
   request_details: string;
   status: string;
   assigned_to: string | null;
+  mobility_booking: boolean;
   created_at: string;
 };
 
@@ -154,7 +155,9 @@ export function GrowthManagement({ access }: { access: WorkspaceAccess }) {
           .maybeSingle(),
         client
           .from("service_catalog")
-          .select("id,name,category,summary,service_details,status,is_published")
+          .select(
+            "id,name,category,summary,service_details,status,is_published",
+          )
           .eq("organization_id", organization.id)
           .order("created_at", { ascending: false }),
         client
@@ -166,7 +169,7 @@ export function GrowthManagement({ access }: { access: WorkspaceAccess }) {
         client
           .from("service_requests")
           .select(
-            "id,customer_id,service_id,request_details,status,assigned_to,created_at",
+            "id,customer_id,service_id,request_details,status,assigned_to,created_at,mobility_booking",
           )
           .eq("organization_id", organization.id)
           .order("created_at", { ascending: false })
@@ -877,7 +880,14 @@ export function GrowthManagement({ access }: { access: WorkspaceAccess }) {
         ) : (
           <div className="mt-4 divide-y">
             {requests.map((request) => {
-              const next = requestTransitions[request.status] ?? [];
+              const isMobilityBooking =
+                request.mobility_booking ||
+                ["motorcycle_transport", "delivery"].includes(
+                  serviceById.get(request.service_id)?.category ?? "",
+                );
+              const next = isMobilityBooking
+                ? []
+                : (requestTransitions[request.status] ?? []);
               return (
                 <article key={request.id} className="py-4">
                   <div className="flex flex-wrap justify-between gap-2">
@@ -895,6 +905,12 @@ export function GrowthManagement({ access }: { access: WorkspaceAccess }) {
                   <p className="text-muted-foreground mt-1 text-sm">
                     {request.request_details}
                   </p>
+                  {isMobilityBooking && (
+                    <p className="text-muted-foreground mt-2 text-xs">
+                      Manage rider assignment and service status in Mobility
+                      dispatch below.
+                    </p>
+                  )}
                   {next.length > 0 && (
                     <form
                       className="mt-3 flex flex-wrap items-end gap-2"
